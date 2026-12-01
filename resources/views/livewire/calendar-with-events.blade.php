@@ -8,70 +8,111 @@
         'pink' => '#ec4899',
         'orange' => '#f97316',
     ];
+
+    $swatchInk = [
+        'green' => '#052e16',
+        'yellow' => '#111827',
+        'orange' => '#431407',
+    ];
 @endphp
 
 <div class="calender-app">
-    @if (session()->has('success'))
-        <div class="cal-alert cal-alert--success cal-toast">{{ session('success') }}</div>
-    @endif
+    <div class="cal-toasts" aria-live="polite" aria-atomic="true">
+        @if (session()->has('success'))
+            <div class="cal-toast cal-toast--success" x-data="{ show: true }" x-show="show"
+                x-init="setTimeout(() => show = false, 4500)" x-transition.opacity.duration.200ms role="status">
+                <span class="cal-toast-icon">
+                    @include('calender::livewire.partials.icon', ['name' => 'check'])
+                </span>
+                <span class="cal-toast-message">{{ session('success') }}</span>
+                <button type="button" class="cal-toast-close" @click="show = false" aria-label="Dismiss message">
+                    @include('calender::livewire.partials.icon', ['name' => 'x'])
+                </button>
+            </div>
+        @endif
 
-    @if (session()->has('error') && !$showEventModal && !$showViewModal)
-        <div class="cal-alert cal-alert--error cal-toast">{{ session('error') }}</div>
-    @endif
+        @if (session()->has('error') && !$showEventModal && !$showViewModal && !$showDeleteModal)
+            <div class="cal-toast cal-toast--error" x-data="{ show: true }" x-show="show"
+                x-init="setTimeout(() => show = false, 5500)" x-transition.opacity.duration.200ms role="alert">
+                <span class="cal-toast-icon">
+                    @include('calender::livewire.partials.icon', ['name' => 'alert-circle'])
+                </span>
+                <span class="cal-toast-message">{{ session('error') }}</span>
+                <button type="button" class="cal-toast-close" @click="show = false" aria-label="Dismiss message">
+                    @include('calender::livewire.partials.icon', ['name' => 'x'])
+                </button>
+            </div>
+        @endif
+    </div>
 
     <div class="cal-layout">
         <!-- ============================ MAIN CALENDAR ============================ -->
         <section class="cal-main">
             <div class="cal-card">
                 <header class="cal-head">
-                    <div class="cal-head-row">
-                        <div>
+                    <div class="cal-toolbar">
+                        <div class="cal-toolbar-title">
                             <h2 class="cal-title">{{ $monthYear }}</h2>
-                            <p class="cal-subtitle">Month view</p>
+                            <p class="cal-subtitle">
+                                @if (count($events) > 0)
+                                    {{ count($events) }}
+                                    {{ \Illuminate\Support\Str::plural('event', count($events)) }} this month
+                                @else
+                                    No events this month
+                                @endif
+                            </p>
                         </div>
 
-                        <div class="cal-nav">
-                            <button type="button" class="cal-btn cal-btn--icon" wire:click="previousMonth"
-                                title="Previous month" aria-label="Previous month">
-                                @include('calender::livewire.partials.icon', ['name' => 'chevron-left'])
-                            </button>
-                            <button type="button" class="cal-btn" wire:click="today">Today</button>
-                            <button type="button" class="cal-btn cal-btn--icon" wire:click="nextMonth"
-                                title="Next month" aria-label="Next month">
-                                @include('calender::livewire.partials.icon', ['name' => 'chevron-right'])
-                            </button>
+                        <div class="cal-toolbar-controls">
+                            <div class="cal-select-group">
+                                <div class="cal-select-wrap">
+                                    <select class="cal-select cal-select--compact"
+                                        wire:change="updateMonth($event.target.value)" aria-label="Month">
+                                        @foreach ($months as $monthNum => $monthName)
+                                            <option value="{{ $monthNum }}"
+                                                {{ $month == $monthNum ? 'selected' : '' }}>
+                                                {{ $monthName }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="cal-select-wrap">
+                                    <select class="cal-select cal-select--compact"
+                                        wire:change="updateYear($event.target.value)" aria-label="Year">
+                                        @foreach ($availableYears as $yearOption)
+                                            <option value="{{ $yearOption }}"
+                                                {{ $year == $yearOption ? 'selected' : '' }}>
+                                                {{ $yearOption }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="cal-nav">
+                                <button type="button" class="cal-btn cal-btn--ghost" wire:click="today">
+                                    Today
+                                </button>
+                                <button type="button" class="cal-btn cal-btn--icon" wire:click="previousMonth"
+                                    title="Previous month" aria-label="Previous month">
+                                    @include('calender::livewire.partials.icon', ['name' => 'chevron-left'])
+                                </button>
+                                <button type="button" class="cal-btn cal-btn--icon" wire:click="nextMonth"
+                                    title="Next month" aria-label="Next month">
+                                    @include('calender::livewire.partials.icon', ['name' => 'chevron-right'])
+                                </button>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="cal-filters">
-                        <label class="cal-field">
-                            <span class="cal-label">Month</span>
-                            <select class="cal-select" wire:change="updateMonth($event.target.value)">
-                                @foreach ($months as $monthNum => $monthName)
-                                    <option value="{{ $monthNum }}" {{ $month == $monthNum ? 'selected' : '' }}>
-                                        {{ $monthName }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </label>
-
-                        <label class="cal-field">
-                            <span class="cal-label">Year</span>
-                            <select class="cal-select" wire:change="updateYear($event.target.value)">
-                                @foreach ($availableYears as $yearOption)
-                                    <option value="{{ $yearOption }}" {{ $year == $yearOption ? 'selected' : '' }}>
-                                        {{ $yearOption }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </label>
                     </div>
                 </header>
 
                 <div class="cal-body">
                     <div class="cal-weekdays">
                         @foreach ($dayNames as $dayName)
-                            <div class="cal-weekday">{{ $dayName }}</div>
+                            <div class="cal-weekday {{ $loop->first || $loop->last ? 'is-weekend' : '' }}">
+                                {{ $dayName }}
+                            </div>
                         @endforeach
                     </div>
 
@@ -89,10 +130,17 @@
                                                 return $startDate <= $dateString && $endDate >= $dateString;
                                             })
                                             ->values();
+                                        $eventCount = $dayEventsForDate->count();
+                                        $isWeekend = $loop->first || $loop->last;
                                     @endphp
 
-                                    <div class="cal-day {{ $day['isCurrentMonth'] ? '' : 'is-outside' }} {{ $day['isToday'] ? 'is-today' : '' }} {{ $selectedDate === $dateString ? 'is-selected' : '' }}"
-                                        wire:click="selectDate('{{ $dateString }}')"
+                                    <div class="cal-day {{ $day['isCurrentMonth'] ? '' : 'is-outside' }} {{ $day['isToday'] ? 'is-today' : '' }} {{ $selectedDate === $dateString ? 'is-selected' : '' }} {{ $isWeekend ? 'is-weekend' : '' }}"
+                                        wire:key="cal-day-{{ $dateString }}"
+                                        wire:click="selectDate('{{ $dateString }}')" role="button" tabindex="0"
+                                        aria-label="{{ $day['date']->format('l, F j, Y') }}{{ $eventCount > 0 ? ', '.$eventCount.' '.($eventCount === 1 ? 'event' : 'events') : '' }}"
+                                        aria-pressed="{{ $selectedDate === $dateString ? 'true' : 'false' }}"
+                                        @keydown.enter.prevent="$wire.call('selectDate', '{{ $dateString }}')"
+                                        @keydown.space.prevent="$wire.call('selectDate', '{{ $dateString }}')"
                                         @dragover.prevent="$el.classList.add('is-drag-over')"
                                         @dragleave="$el.classList.remove('is-drag-over')"
                                         @drop.prevent="
@@ -102,29 +150,43 @@
                                                 $wire.call('dropEventOnDate', parseInt(eventId), '{{ $dateString }}');
                                             }
                                         ">
-                                        <span class="cal-day-num">{{ $day['date']->day }}</span>
+                                        <div class="cal-day-head">
+                                            <span class="cal-day-num">{{ $day['date']->day }}</span>
 
-                                        <div class="cal-day-events">
-                                            @forelse ($dayEventsForDate->take(2) as $event)
+                                            @if ($eventCount > 0)
+                                                <span class="cal-day-count" aria-hidden="true">
+                                                    {{ $eventCount }}
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        <div class="cal-day-events" @keydown.stop>
+                                            @foreach ($dayEventsForDate->take(2) as $event)
                                                 <button type="button" class="cal-chip"
+                                                    wire:key="cal-chip-{{ $event['id'] }}-{{ $dateString }}"
                                                     style="--cal-chip-color: {{ $event['display_color'] ?? '#3b82f6' }};"
                                                     title="{{ $event['title'] }}" draggable="true"
                                                     wire:click.stop="viewEvent({{ $event['id'] }})"
+                                                    aria-label="View {{ $event['title'] }}"
                                                     @dragstart="
                                                         $event.dataTransfer.effectAllowed = 'move';
                                                         $event.dataTransfer.setData('eventId', '{{ $event['id'] }}');
                                                         $el.style.opacity = '0.5';
                                                     "
                                                     @dragend="$el.style.opacity = '1'">
-                                                    {{ $event['title'] }}
+                                                    @if (!$event['is_all_day'] && !empty($event['start_time']))
+                                                        <span class="cal-chip-time">
+                                                            {{ \Carbon\Carbon::parse($event['start_time'])->format('H:i') }}
+                                                        </span>
+                                                    @endif
+                                                    <span class="cal-chip-title">{{ $event['title'] }}</span>
                                                 </button>
-                                            @empty
-                                            @endforelse
+                                            @endforeach
 
-                                            @if ($dayEventsForDate->count() > 2)
+                                            @if ($eventCount > 2)
                                                 <button type="button" class="cal-chip cal-chip--more"
                                                     wire:click.stop="selectDate('{{ $dateString }}')">
-                                                    +{{ $dayEventsForDate->count() - 2 }} more
+                                                    +{{ $eventCount - 2 }} more
                                                 </button>
                                             @endif
                                         </div>
@@ -139,31 +201,43 @@
 
         <!-- ================================ SIDEBAR ============================== -->
         <aside class="cal-side">
-            <div class="cal-card">
+            <div class="cal-card cal-side-card">
                 <div class="cal-side-head">
-                    <div>
+                    <div class="cal-side-heading">
                         <h3 class="cal-side-title">
-                            {{ $selectedDate ? \Carbon\Carbon::parse($selectedDate)->format('M d, Y') : 'Select a date' }}
+                            @if (!empty($searchQuery))
+                                Search results
+                            @elseif ($selectedDate)
+                                {{ \Carbon\Carbon::parse($selectedDate)->format('M d, Y') }}
+                            @else
+                                Select a date
+                            @endif
                         </h3>
                         <p class="cal-subtitle">
-                            {{ $selectedDate ? 'Events on this day' : 'Pick a date to see its events' }}
+                            @if (!empty($searchQuery))
+                                Across all events
+                            @elseif ($selectedDate)
+                                Events on this day
+                            @else
+                                Pick a date to see its events
+                            @endif
                         </p>
                     </div>
 
                     @if ($selectedDate)
                         <button type="button" class="cal-btn cal-btn--primary cal-btn--sm" wire:click="openNewEvent">
                             @include('calender::livewire.partials.icon', ['name' => 'plus'])
-                            New event
+                            <span>New event</span>
                         </button>
                     @endif
                 </div>
 
-                <div class="cal-search">
+                <div class="cal-search" wire:loading.class="is-searching" wire:target="searchQuery">
                     <span class="cal-search-icon">
                         @include('calender::livewire.partials.icon', ['name' => 'search'])
                     </span>
-                    <input type="text" class="cal-input" wire:model.live.debounce.300ms="searchQuery"
-                        placeholder="Search events..." aria-label="Search events">
+                    <input type="search" class="cal-input" wire:model.live.debounce.300ms="searchQuery"
+                        placeholder="Search events..." aria-label="Search events" autocomplete="off">
                     @if (!empty($searchQuery))
                         <button type="button" class="cal-search-clear" wire:click="clearSearch"
                             aria-label="Clear search">
@@ -174,17 +248,21 @@
 
                 <div class="cal-list">
                     @if (!empty($searchQuery))
-                        <div class="cal-list-head">Search results ({{ count($searchResults) }})</div>
+                        <div class="cal-list-head">Matches ({{ count($searchResults) }})</div>
 
                         @forelse ($searchResults as $event)
                             <div class="cal-item" style="--cal-item-color: {{ $event['display_color'] ?? '#3b82f6' }};"
-                                role="button" tabindex="0" wire:click="viewEvent({{ $event['id'] }})"
-                                @keydown.enter="$wire.call('viewEvent', {{ $event['id'] }})">
+                                wire:key="search-event-{{ $event['id'] }}" role="button" tabindex="0"
+                                wire:click="viewEvent({{ $event['id'] }})"
+                                @keydown.enter.prevent="$wire.call('viewEvent', {{ $event['id'] }})"
+                                @keydown.space.prevent="$wire.call('viewEvent', {{ $event['id'] }})"
+                                aria-label="View {{ $event['title'] }}">
                                 <div class="cal-item-main">
                                     <div class="cal-item-title-row">
                                         <span class="cal-item-title">{{ $event['title'] }}</span>
-                                        <span class="cal-badge"
-                                            style="--cal-badge-color: {{ $event['display_color'] ?? '#3b82f6' }}; --cal-badge-soft: {{ $event['display_color'] ?? '#3b82f6' }}1a;">
+                                        <span class="cal-badge">
+                                            <span class="cal-dot"
+                                                style="--cal-dot-color: {{ $event['display_color'] ?? '#3b82f6' }};"></span>
                                             {{ ucfirst($event['color'] ?? 'blue') }}
                                         </span>
                                     </div>
@@ -206,14 +284,20 @@
                                     @endif
                                 </div>
 
-                                <div class="cal-item-actions">
+                                <div class="cal-item-actions" @keydown.stop>
                                     <button type="button" class="cal-btn cal-btn--ghost cal-btn--icon"
-                                        wire:click.stop="viewEvent({{ $event['id'] }})" title="View details">
+                                        wire:click.stop="viewEvent({{ $event['id'] }})" title="View details"
+                                        aria-label="View {{ $event['title'] }}">
                                         @include('calender::livewire.partials.icon', ['name' => 'eye'])
                                     </button>
+                                    <button type="button" class="cal-btn cal-btn--ghost cal-btn--icon"
+                                        wire:click.stop="editEvent({{ $event['id'] }})" title="Edit event"
+                                        aria-label="Edit {{ $event['title'] }}">
+                                        @include('calender::livewire.partials.icon', ['name' => 'edit'])
+                                    </button>
                                     <button type="button" class="cal-btn cal-btn--danger cal-btn--icon"
-                                        wire:click.stop="deleteEvent({{ $event['id'] }})"
-                                        wire:confirm="Delete this event?" title="Delete event">
+                                        wire:click.stop="confirmDelete({{ $event['id'] }})" title="Delete event"
+                                        aria-label="Delete {{ $event['title'] }}">
                                         @include('calender::livewire.partials.icon', ['name' => 'trash'])
                                     </button>
                                 </div>
@@ -233,8 +317,11 @@
 
                         @forelse ($dayEvents as $event)
                             <div class="cal-item" style="--cal-item-color: {{ $event['display_color'] ?? '#3b82f6' }};"
-                                role="button" tabindex="0" wire:click="viewEvent({{ $event['id'] }})"
-                                @keydown.enter="$wire.call('viewEvent', {{ $event['id'] }})">
+                                wire:key="day-event-{{ $event['id'] }}" role="button" tabindex="0"
+                                wire:click="viewEvent({{ $event['id'] }})"
+                                @keydown.enter.prevent="$wire.call('viewEvent', {{ $event['id'] }})"
+                                @keydown.space.prevent="$wire.call('viewEvent', {{ $event['id'] }})"
+                                aria-label="View {{ $event['title'] }}">
                                 <div class="cal-item-main">
                                     <div class="cal-item-title-row">
                                         <span class="cal-item-title">{{ $event['title'] }}</span>
@@ -244,7 +331,13 @@
                                     </div>
                                     <div class="cal-item-meta">
                                         @include('calender::livewire.partials.icon', ['name' => 'clock'])
-                                        {{ $event['is_all_day'] ? 'All day' : ($event['start_time'] ?? '—') . ' – ' . ($event['end_time'] ?? '—') }}
+                                        @if (!empty($event['is_all_day']))
+                                            All day
+                                        @else
+                                            {{ !empty($event['start_time']) ? \Carbon\Carbon::parse($event['start_time'])->format('H:i') : '—' }}
+                                            –
+                                            {{ !empty($event['end_time']) ? \Carbon\Carbon::parse($event['end_time'])->format('H:i') : '—' }}
+                                        @endif
                                     </div>
                                     @if (!empty($event['location']))
                                         <div class="cal-item-meta">
@@ -254,14 +347,20 @@
                                     @endif
                                 </div>
 
-                                <div class="cal-item-actions">
+                                <div class="cal-item-actions" @keydown.stop>
                                     <button type="button" class="cal-btn cal-btn--ghost cal-btn--icon"
-                                        wire:click.stop="viewEvent({{ $event['id'] }})" title="View details">
+                                        wire:click.stop="viewEvent({{ $event['id'] }})" title="View details"
+                                        aria-label="View {{ $event['title'] }}">
                                         @include('calender::livewire.partials.icon', ['name' => 'eye'])
                                     </button>
+                                    <button type="button" class="cal-btn cal-btn--ghost cal-btn--icon"
+                                        wire:click.stop="editEvent({{ $event['id'] }})" title="Edit event"
+                                        aria-label="Edit {{ $event['title'] }}">
+                                        @include('calender::livewire.partials.icon', ['name' => 'edit'])
+                                    </button>
                                     <button type="button" class="cal-btn cal-btn--danger cal-btn--icon"
-                                        wire:click.stop="deleteEvent({{ $event['id'] }})"
-                                        wire:confirm="Delete this event?" title="Delete event">
+                                        wire:click.stop="confirmDelete({{ $event['id'] }})" title="Delete event"
+                                        aria-label="Delete {{ $event['title'] }}">
                                         @include('calender::livewire.partials.icon', ['name' => 'trash'])
                                     </button>
                                 </div>
@@ -271,7 +370,16 @@
                                 <span class="cal-empty-icon">
                                     @include('calender::livewire.partials.icon', ['name' => 'inbox'])
                                 </span>
-                                <p>No events scheduled for this day.</p>
+                                <p>
+                                    {{ $selectedDate ? 'No events scheduled for this day.' : 'Select a date to see its events.' }}
+                                </p>
+                                @if ($selectedDate)
+                                    <button type="button" class="cal-btn cal-btn--primary cal-btn--sm"
+                                        wire:click="openNewEvent">
+                                        @include('calender::livewire.partials.icon', ['name' => 'plus'])
+                                        Create event
+                                    </button>
+                                @endif
                             </div>
                         @endforelse
                     @endif
@@ -283,15 +391,20 @@
     <!-- ============================ CREATE / EDIT MODAL ======================= -->
     @if ($showEventModal)
         <div class="cal-modal-backdrop"></div>
-        <div class="cal-modal-layer" x-data @keydown.escape.window="$wire.closeEventModal()">
-            <div class="cal-modal" role="dialog" aria-modal="true"
-                aria-label="{{ $isEditingEvent ? 'Update event' : 'Create event' }}">
+        <div class="cal-modal-layer" x-data @keydown.escape.window="$wire.closeEventModal()"
+            @click.self="$wire.closeEventModal()">
+            <div class="cal-modal cal-modal--form" role="dialog" aria-modal="true"
+                aria-labelledby="cal-event-modal-title">
                 <div class="cal-modal-head">
                     <div>
-                        <h3 class="cal-modal-title">{{ $isEditingEvent ? 'Update event' : 'Create event' }}</h3>
-                        <p class="cal-modal-subtitle">Fill in the details below.</p>
+                        <h3 id="cal-event-modal-title" class="cal-modal-title">
+                            {{ $isEditingEvent ? 'Update event' : 'Create event' }}
+                        </h3>
+                        <p class="cal-modal-subtitle">
+                            {{ $isEditingEvent ? 'Update the details below.' : 'Fill in the details below.' }}
+                        </p>
                     </div>
-                    <button type="button" class="cal-close" wire:click="closeEventModal" aria-label="Close">
+                    <button type="button" class="cal-close" wire:click="closeEventModal" aria-label="Close dialog">
                         @include('calender::livewire.partials.icon', ['name' => 'x'])
                     </button>
                 </div>
@@ -299,7 +412,7 @@
                 <form wire:submit="saveEvent" class="cal-form">
                     <div class="cal-modal-body">
                         @if (session()->has('error'))
-                            <div class="cal-alert cal-alert--error" style="margin-bottom: 16px;">
+                            <div class="cal-alert cal-alert--error cal-alert--spaced">
                                 {{ session('error') }}
                             </div>
                         @endif
@@ -312,10 +425,11 @@
                                 <div class="cal-section">
                                     <h4 class="cal-section-title">Basic information</h4>
                                     <label class="cal-field">
-                                        <span class="cal-label">Event title <span
-                                                style="color: var(--cal-danger);">*</span></span>
+                                        <span class="cal-label">
+                                            Event title <span class="cal-required" aria-hidden="true">*</span>
+                                        </span>
                                         <input type="text" class="cal-input" wire:model="eventForm.title"
-                                            placeholder="Enter event title" required>
+                                            placeholder="Enter event title" required autofocus>
                                     </label>
                                     @error('eventForm.title')
                                         <span class="cal-error">{{ $message }}</span>
@@ -337,8 +451,10 @@
                                         <div class="cal-grid-2">
                                             @if ($formFields['start_date'] ?? true)
                                                 <label class="cal-field">
-                                                    <span class="cal-label">Start date <span
-                                                            style="color: var(--cal-danger);">*</span></span>
+                                                    <span class="cal-label">
+                                                        Start date <span class="cal-required"
+                                                            aria-hidden="true">*</span>
+                                                    </span>
                                                     <input type="date" class="cal-input"
                                                         wire:model="eventForm.start_date" required>
                                                     @error('eventForm.start_date')
@@ -349,8 +465,10 @@
 
                                             @if ($formFields['end_date'] ?? true)
                                                 <label class="cal-field">
-                                                    <span class="cal-label">End date <span
-                                                            style="color: var(--cal-danger);">*</span></span>
+                                                    <span class="cal-label">
+                                                        End date <span class="cal-required"
+                                                            aria-hidden="true">*</span>
+                                                    </span>
                                                     <input type="date" class="cal-input"
                                                         wire:model="eventForm.end_date" required>
                                                     @error('eventForm.end_date')
@@ -420,13 +538,18 @@
                                     @if ($formFields['color'] ?? true)
                                         <div class="cal-field">
                                             <span class="cal-label">Color</span>
-                                            <div class="cal-color-grid">
+                                            <div class="cal-color-grid" role="group" aria-label="Event color">
                                                 @foreach ($colorOptions as $color)
                                                     <button type="button"
                                                         class="cal-swatch {{ ($eventForm['color'] ?? 'blue') === $color ? 'is-active' : '' }}"
-                                                        style="--cal-swatch-color: {{ $colorPalette[$color] ?? '#3b82f6' }};"
-                                                        wire:click="$set('eventForm.color', '{{ $color }}')">
-                                                        {{ ucfirst($color) }}
+                                                        style="--cal-swatch-color: {{ $colorPalette[$color] ?? '#3b82f6' }}; --cal-swatch-ink: {{ $swatchInk[$color] ?? '#ffffff' }};"
+                                                        wire:click="$set('eventForm.color', '{{ $color }}')"
+                                                        title="{{ ucfirst($color) }}"
+                                                        aria-label="{{ ucfirst($color) }}"
+                                                        aria-pressed="{{ ($eventForm['color'] ?? 'blue') === $color ? 'true' : 'false' }}">
+                                                        @if (($eventForm['color'] ?? 'blue') === $color)
+                                                            @include('calender::livewire.partials.icon', ['name' => 'check'])
+                                                        @endif
                                                     </button>
                                                 @endforeach
                                             </div>
@@ -460,7 +583,7 @@
                                         <label class="cal-field">
                                             <span class="cal-label">Guest list</span>
                                             <textarea class="cal-textarea" wire:model="eventForm.guest_list" rows="2"
-                                                placeholder="Guest emails, one per line"></textarea>
+                                                placeholder="Guest emails, comma separated"></textarea>
                                         </label>
                                     @endif
                                 </div>
@@ -469,9 +592,16 @@
                     </div>
 
                     <div class="cal-modal-foot">
-                        <button type="button" class="cal-btn" wire:click="closeEventModal">Cancel</button>
-                        <button type="submit" class="cal-btn cal-btn--primary">
-                            {{ $isEditingEvent ? 'Update event' : 'Create event' }}
+                        <button type="button" class="cal-btn" wire:click="closeEventModal"
+                            wire:loading.attr="disabled" wire:target="saveEvent">
+                            Cancel
+                        </button>
+                        <button type="submit" class="cal-btn cal-btn--primary" wire:loading.attr="disabled"
+                            wire:target="saveEvent">
+                            <span wire:loading.remove wire:target="saveEvent">
+                                {{ $isEditingEvent ? 'Update event' : 'Create event' }}
+                            </span>
+                            <span wire:loading wire:target="saveEvent">Saving...</span>
                         </button>
                     </div>
                 </form>
@@ -480,33 +610,54 @@
     @endif
 
     <!-- =============================== VIEW MODAL ============================= -->
-    @if ($showViewModal && $viewingEventId)
+    @if ($showViewModal && $viewingEventId && !$showDeleteModal)
         @php
             $viewingEvent = \Developerawam\Calender\Models\Event::find($viewingEventId);
         @endphp
 
         @if ($viewingEvent)
             <div class="cal-modal-backdrop"></div>
-            <div class="cal-modal-layer" x-data @keydown.escape.window="$wire.closeViewModal()">
-                <div class="cal-modal cal-modal--sm" role="dialog" aria-modal="true"
-                    aria-label="Event details">
-                    <div class="cal-detail-accent"
-                        style="--cal-detail-color: {{ $viewingEvent->getDisplayColor() }};"></div>
+            <div class="cal-modal-layer" x-data @keydown.escape.window="$wire.closeViewModal()"
+                @click.self="$wire.closeViewModal()">
+                <div class="cal-modal cal-modal--detail" role="dialog" aria-modal="true"
+                    aria-labelledby="cal-detail-title"
+                    style="--cal-detail-color: {{ $viewingEvent->getDisplayColor() }};">
+                    <div class="cal-detail-accent"></div>
 
                     <div class="cal-detail-head">
-                        <div style="min-width: 0;">
+                        <div class="cal-detail-heading">
                             <div class="cal-detail-title-row">
-                                <h3 class="cal-detail-title">{{ $viewingEvent->title }}</h3>
-                                <span class="cal-badge"
-                                    style="--cal-badge-color: {{ $viewingEvent->getDisplayColor() }}; --cal-badge-soft: {{ $viewingEvent->getDisplayColor() }}1a;">
+                                <h3 id="cal-detail-title" class="cal-detail-title">{{ $viewingEvent->title }}</h3>
+                                <span class="cal-badge">
+                                    <span class="cal-dot"
+                                        style="--cal-dot-color: {{ $viewingEvent->getDisplayColor() }};"></span>
                                     {{ ucfirst($viewingEvent->color ?? 'blue') }}
                                 </span>
                             </div>
-                            @if ($viewingEvent->description)
-                                <p class="cal-detail-desc">{{ $viewingEvent->description }}</p>
-                            @endif
+
+                            <p class="cal-detail-summary">
+                                @include('calender::livewire.partials.icon', ['name' => 'calendar'])
+                                <span>
+                                    {{ \Carbon\Carbon::parse($viewingEvent->start_date)->format('M j, Y') }}
+                                    @if (
+                                        \Carbon\Carbon::parse($viewingEvent->start_date)->format('Y-m-d') !==
+                                            \Carbon\Carbon::parse($viewingEvent->end_date)->format('Y-m-d'))
+                                        – {{ \Carbon\Carbon::parse($viewingEvent->end_date)->format('M j, Y') }}
+                                    @endif
+                                    @if (!$viewingEvent->is_all_day && $viewingEvent->start_time)
+                                        · {{ \Carbon\Carbon::parse($viewingEvent->start_time)->format('H:i') }}
+                                        @if ($viewingEvent->end_time)
+                                            – {{ \Carbon\Carbon::parse($viewingEvent->end_time)->format('H:i') }}
+                                        @endif
+                                    @elseif ($viewingEvent->is_all_day)
+                                        · All day
+                                    @endif
+                                </span>
+                            </p>
                         </div>
-                        <button type="button" class="cal-close" wire:click="closeViewModal" aria-label="Close">
+
+                        <button type="button" class="cal-close" wire:click="closeViewModal"
+                            aria-label="Close dialog">
                             @include('calender::livewire.partials.icon', ['name' => 'x'])
                         </button>
                     </div>
@@ -517,8 +668,7 @@
 
                             <div class="cal-detail-block">
                                 @if ($viewingEvent->is_all_day)
-                                    <span class="cal-badge cal-badge--muted"
-                                        style="margin-bottom: 10px;">All day event</span>
+                                    <span class="cal-badge cal-badge--muted">All day event</span>
                                 @endif
 
                                 <div class="cal-grid-2">
@@ -530,7 +680,7 @@
                                         @if (!$viewingEvent->is_all_day && $viewingEvent->start_time)
                                             <p class="cal-item-meta" style="margin-top: 2px;">
                                                 @include('calender::livewire.partials.icon', ['name' => 'clock'])
-                                                {{ $viewingEvent->start_time }}
+                                                {{ \Carbon\Carbon::parse($viewingEvent->start_time)->format('H:i') }}
                                             </p>
                                         @endif
                                     </div>
@@ -543,7 +693,7 @@
                                         @if (!$viewingEvent->is_all_day && $viewingEvent->end_time)
                                             <p class="cal-item-meta" style="margin-top: 2px;">
                                                 @include('calender::livewire.partials.icon', ['name' => 'clock'])
-                                                {{ $viewingEvent->end_time }}
+                                                {{ \Carbon\Carbon::parse($viewingEvent->end_time)->format('H:i') }}
                                             </p>
                                         @endif
                                     </div>
@@ -589,7 +739,7 @@
                                         </span>
                                         <div>
                                             <p class="cal-detail-label">Description</p>
-                                            <p class="cal-detail-value">{{ $viewingEvent->description }}</p>
+                                            <p class="cal-detail-value cal-detail-value--multiline">{{ $viewingEvent->description }}</p>
                                         </div>
                                     </div>
                                 @endif
@@ -602,7 +752,8 @@
                                         <div>
                                             <p class="cal-detail-label">Reminder</p>
                                             <p class="cal-detail-value">
-                                                {{ $viewingEvent->reminder_minutes }} minutes before</p>
+                                                {{ $viewingEvent->reminder_minutes }} minutes before
+                                            </p>
                                         </div>
                                     </div>
                                 @endif
@@ -649,26 +800,64 @@
                         </div>
                     </div>
 
-                    <div class="cal-modal-foot">
-                        <button type="button" class="cal-btn" wire:click="closeViewModal">Close</button>
-                        <button type="button" class="cal-btn" wire:click="editEvent({{ $viewingEvent->id }})">
-                            @include('calender::livewire.partials.icon', ['name' => 'edit'])
-                            Edit
-                        </button>
+                    <div class="cal-modal-foot cal-modal-foot--split">
                         <button type="button" class="cal-btn cal-btn--danger"
-                            style="border-color: var(--cal-danger);"
-                            wire:click="deleteEvent({{ $viewingEvent->id }})"
-                            wire:confirm="Delete this event?">
+                            wire:click="confirmDelete({{ $viewingEvent->id }})">
                             @include('calender::livewire.partials.icon', ['name' => 'trash'])
                             Delete
+                        </button>
+                        <span class="cal-foot-spacer"></span>
+                        <button type="button" class="cal-btn" wire:click="closeViewModal">
+                            Close
+                        </button>
+                        <button type="button" class="cal-btn cal-btn--primary"
+                            wire:click="editEvent({{ $viewingEvent->id }})">
+                            @include('calender::livewire.partials.icon', ['name' => 'edit'])
+                            Edit
                         </button>
                     </div>
                 </div>
             </div>
         @endif
     @endif
+
+    <!-- ============================= DELETE MODAL ============================= -->
+    @if ($showDeleteModal)
+        <div class="cal-modal-backdrop"></div>
+        <div class="cal-modal-layer" x-data @keydown.escape.window="$wire.cancelDelete()"
+            @click.self="$wire.cancelDelete()">
+            <div class="cal-modal cal-modal--confirm" role="alertdialog" aria-modal="true"
+                aria-labelledby="cal-delete-title" aria-describedby="cal-delete-description">
+                <div class="cal-confirm-body">
+                    <span class="cal-confirm-icon">
+                        @include('calender::livewire.partials.icon', ['name' => 'trash'])
+                    </span>
+                    <div>
+                        <h3 id="cal-delete-title" class="cal-modal-title">Delete event?</h3>
+                        <p id="cal-delete-description" class="cal-confirm-text">
+                            <strong>{{ $deletingEventTitle }}</strong> will be permanently deleted. This action
+                            cannot be undone.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="cal-modal-foot">
+                    <button type="button" class="cal-btn" wire:click="cancelDelete"
+                        wire:loading.attr="disabled" wire:target="deleteEvent">
+                        Cancel
+                    </button>
+                    <button type="button" class="cal-btn cal-btn--danger-solid" wire:click="deleteEvent"
+                        wire:loading.attr="disabled" wire:target="deleteEvent">
+                        <span wire:loading.remove wire:target="deleteEvent">Delete event</span>
+                        <span wire:loading wire:target="deleteEvent">Deleting...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 
 @assets
-    <link rel="stylesheet" href="{{ route('calender.assets.css') }}">
+    <link rel="stylesheet"
+        href="{{ route('calender.assets.css') }}?v={{ \Developerawam\Calender\Http\Controllers\CalenderAssetController::version() }}">
 @endassets

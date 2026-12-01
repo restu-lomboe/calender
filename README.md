@@ -23,7 +23,7 @@ Build interactive, Google Calendar–style calendars in Laravel with **Livewire 
 - **Drag & drop** event rescheduling
 - **All-day and multi-day** events
 - **Native UI** — scoped under `.calender-app`, safe to drop into any layout
-- **Dark mode** — follows `prefers-color-scheme` automatically, with manual `data-theme` override
+- **Dark mode** — follows `prefers-color-scheme` automatically, responds to a `.dark` ancestor, and supports manual `data-theme` overrides
 - **Responsive** layout for desktop, tablet, and mobile
 - **Optional simple calendar** component for date picking only
 
@@ -237,11 +237,11 @@ Override tokens in your own stylesheet:
 }
 ```
 
-Available tokens include `--cal-primary`, `--cal-primary-hover`, `--cal-primary-soft`, `--cal-on-primary`, `--cal-danger`, `--cal-success`, `--cal-warning`, `--cal-bg`, `--cal-surface`, `--cal-surface-alt`, `--cal-surface-muted`, `--cal-border`, `--cal-border-strong`, `--cal-text`, `--cal-text-muted`, `--cal-text-faint`, `--cal-focus`, `--cal-shadow-sm`, `--cal-shadow-md`, `--cal-shadow-lg`, `--cal-radius-sm`, `--cal-radius`, `--cal-radius-lg`.
+Available tokens include `--cal-primary`, `--cal-primary-hover`, `--cal-primary-soft`, `--cal-primary-border`, `--cal-on-primary`, `--cal-danger`, `--cal-danger-solid`, `--cal-success`, `--cal-warning`, `--cal-bg`, `--cal-surface`, `--cal-surface-alt`, `--cal-surface-muted`, `--cal-weekend-bg`, `--cal-border`, `--cal-border-strong`, `--cal-text`, `--cal-text-muted`, `--cal-text-faint`, `--cal-focus`, `--cal-overlay`, `--cal-sidebar-width`, `--cal-shadow-sm`, `--cal-shadow-md`, `--cal-shadow-lg`, `--cal-radius-xs`, `--cal-radius-sm`, `--cal-radius`, `--cal-radius-lg`.
 
 ### Dark mode
 
-Dark mode follows the operating system by default. You can also force a theme by adding `data-theme` to `.calender-app` or any ancestor:
+Dark mode follows the operating system by default. If your host app toggles a `.dark` class on `<html>` (as Tailwind's class-based dark mode does), the calendar follows it automatically. You can also force a theme by adding `data-theme` to `.calender-app` or any ancestor:
 
 ```blade
 {{-- Force dark --}}

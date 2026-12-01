@@ -35,7 +35,7 @@ This file is the source of truth for AI agents working on `developerawam/calende
 3. **Load CSS once per page** via Livewire's `@assets` directive and `route('calender.assets.css')`. Do not add a Vite entry, CDN link, or framework stylesheet.
 4. **Respect the published-asset override.** The controller serves `public/vendor/calender/calender.css` when it exists, otherwise the bundled `resources/dist/calender.css`. If UI changes do not appear, check for a stale published copy and republish with `php artisan vendor:publish --tag=calender-assets --force`.
 5. **Icons are inline SVGs** from `partials/icon.blade.php`. Add a new icon there instead of pulling in an icon font or external library.
-6. **Dark mode is token-based.** Auto mode uses `prefers-color-scheme`; manual mode uses `[data-theme="dark"]` / `[data-theme="light"]` on `.calender-app` or an ancestor. Never force a light/dark colour directly.
+6. **Dark mode is token-based.** Auto mode uses `prefers-color-scheme`; manual mode uses `[data-theme="dark"]` / `[data-theme="light"]` on `.calender-app` or an ancestor, and a `.dark` ancestor also enables dark mode so class-based host themes (for example Tailwind) work. Never force a light/dark colour directly.
 7. **Validate outside `try/catch`.** Validation errors must bubble up so `@error` works. Only wrap persistence/operations that can throw.
 8. **Persist through `eventFormData()`.** It normalises `reminder_minutes` (`null`/empty → `0`, meaning no reminder), converts empty `organizer`/`guest_list` to `null`, and keeps the NOT-NULL-safe reminder behaviour.
 9. **Keep Livewire state server-side.** Use public properties and validated actions; avoid client-only state for data that matters.
@@ -44,10 +44,11 @@ This file is the source of truth for AI agents working on `developerawam/calende
 ## UI conventions
 
 - Root element: `<div class="calender-app">`.
-- Main layout: `.cal-layout` → `.cal-main` + `.cal-sidebar`; cards use `.cal-card`.
-- Calendar: `.cal-head`, `.cal-body`, `.cal-weekdays`, `.cal-weekday`, `.cal-grid`, `.cal-week`, `.cal-day`, `.cal-chip`.
-- Controls: `.cal-btn`, `.cal-btn--primary`, `.cal-btn--ghost`, `.cal-btn--icon`; inputs use `.cal-input`, `.cal-textarea`, `.cal-select`, `.cal-label`, `.cal-field`, `.cal-error`.
-- Overlays: `.cal-modal`, `.cal-modal-backdrop`, `.cal-modal-panel`, `.cal-modal-head`, `.cal-modal-body`, `.cal-modal-foot`; toasts use `.cal-toast` / `.cal-alert`.
+- Main layout: `.cal-layout` → `.cal-main` + `.cal-side`; cards use `.cal-card`.
+- Toolbar: `.cal-head`, `.cal-toolbar`, `.cal-toolbar-title`, `.cal-toolbar-controls`, `.cal-title`, `.cal-subtitle`.
+- Calendar: `.cal-body`, `.cal-weekdays`, `.cal-weekday`, `.cal-grid`, `.cal-week`, `.cal-day`, `.cal-day-head`, `.cal-day-num`, `.cal-day-count`, `.cal-chip`.
+- Controls: `.cal-btn`, `.cal-btn--primary`, `.cal-btn--ghost`, `.cal-btn--icon`, `.cal-btn--danger`, `.cal-btn--danger-solid`; inputs use `.cal-input`, `.cal-textarea`, `.cal-select`, `.cal-label`, `.cal-field`, `.cal-error`, `.cal-swatch`.
+- Overlays: `.cal-modal`, `.cal-modal-backdrop`, `.cal-modal-layer`, `.cal-modal--form`, `.cal-modal--detail`, `.cal-modal--confirm`, `.cal-modal-head`, `.cal-modal-body`, `.cal-modal-foot`; toasts use `.cal-toasts` / `.cal-toast` / `.cal-alert`.
 - Responsive breakpoints are in `resources/dist/calender.css`; keep the 7-column grid and mobile stacking intact.
 - Use `wire:key` on repeated items when adding lists.
 
@@ -55,7 +56,7 @@ This file is the source of truth for AI agents working on `developerawam/calende
 
 ### `CalendarWithEvents`
 
-Key public state: `year`, `month`, `events`, `dayEvents`, `selectedDate`, `searchQuery`, `searchResults`, `showEventModal`, `showViewModal`, `isEditingEvent`, `viewingEventId`, `eventForm`, `useCustomForm`, `customFormView`.
+Key public state: `year`, `month`, `events`, `dayEvents`, `selectedDate`, `searchQuery`, `searchResults`, `showEventModal`, `showViewModal`, `showDeleteModal`, `deletingEventId`, `deletingEventTitle`, `isEditingEvent`, `viewingEventId`, `eventForm`, `useCustomForm`, `customFormView`.
 
 Key actions:
 
@@ -63,7 +64,8 @@ Key actions:
 - `previousMonth()`, `nextMonth()`, `today()`, `updateMonth()`, `updateYear()` — navigation.
 - `selectDate($date)`, `openNewEvent()`, `closeEventModal()`.
 - `saveEvent()` — create; validates `eventForm.title`, `start_date`, `end_date` (`after_or_equal`).
-- `viewEvent($id)`, `editEvent($id)`, `updateEvent()`, `deleteEvent($id)`, `closeViewModal()`.
+- `viewEvent($id)`, `editEvent($id)`, `updateEvent()`, `closeViewModal()`.
+- `confirmDelete($id)`, `cancelDelete()`, `deleteEvent($id = null)` — deletion is confirmed through the in-app alert dialog; `deleteEvent()` uses `deletingEventId` when no argument is passed. Do not reintroduce `wire:confirm`.
 - `dropEventOnDate($id, $date)`, `setDraggedEvent($id)` — drag-and-drop.
 - `searchEvents()`, `updatedSearchQuery()`, `clearSearch()` — search across title, description, location.
 
@@ -123,6 +125,7 @@ There is no required automated test suite for UI work; the maintainer tests manu
 - [ ] CSS stays scoped to `.calender-app`.
 - [ ] Dark mode still works via tokens.
 - [ ] Validation errors remain visible inline.
+- [ ] Delete uses the in-app confirmation dialog, not `wire:confirm`.
 - [ ] `eventFormData()` is used for create/update.
 - [ ] Browser event names unchanged unless the README is updated.
 - [ ] README/config comments match reality.

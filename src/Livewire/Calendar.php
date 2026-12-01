@@ -86,6 +86,14 @@ class Calendar extends Component
     }
 
     /**
+     * Clear the selected date.
+     */
+    public function clearSelection()
+    {
+        $this->selectedDate = null;
+    }
+
+    /**
      * Get events for a specific date (hook for users to implement)
      */
     public function getEventsForDate($date)

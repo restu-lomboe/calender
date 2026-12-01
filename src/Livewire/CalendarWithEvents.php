@@ -35,6 +35,12 @@ class CalendarWithEvents extends Component
 
     public $showViewModal = false;
 
+    public $showDeleteModal = false;
+
+    public $deletingEventId = null;
+
+    public $deletingEventTitle = '';
+
     public $isEditingEvent = false;
 
     public $viewingEventId = null;
@@ -183,6 +189,11 @@ class CalendarWithEvents extends Component
      */
     public function openNewEvent()
     {
+        $this->cancelDelete();
+        $this->resetValidation();
+        $this->isEditingEvent = false;
+        $this->viewingEventId = null;
+        $this->showViewModal = false;
         $this->showEventModal = true;
         $this->eventForm = [
             'title' => '',
@@ -206,6 +217,9 @@ class CalendarWithEvents extends Component
     public function closeEventModal()
     {
         $this->showEventModal = false;
+        $this->isEditingEvent = false;
+        $this->viewingEventId = null;
+        $this->resetValidation();
     }
 
     /**
@@ -265,12 +279,7 @@ class CalendarWithEvents extends Component
                 $this->updateEvent();
             } else {
                 // Create new event
-                $eventData = $this->eventFormData();
-                \Log::info('Creating event with data:', $eventData);
-
-                $event = Event::create($eventData);
-
-                \Log::info('Event created successfully with ID: '.$event->id);
+                Event::create($this->eventFormData());
 
                 // Reset form and close modal
                 $this->resetEventForm();
@@ -291,12 +300,57 @@ class CalendarWithEvents extends Component
     }
 
     /**
-     * Delete event
+     * Open the delete confirmation dialog.
      */
-    public function deleteEvent($eventId)
+    public function confirmDelete($eventId)
     {
+        $this->cancelDelete();
+
         try {
             $event = Event::find($eventId);
+
+            if (! $event) {
+                session()->flash('error', 'Event not found!');
+
+                return;
+            }
+
+            $this->deletingEventId = $event->id;
+            $this->deletingEventTitle = $event->title;
+            $this->showDeleteModal = true;
+        } catch (\Exception $e) {
+            \Log::error('Error preparing event deletion: '.$e->getMessage());
+            session()->flash('error', 'Error preparing event deletion: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Close the delete confirmation dialog.
+     */
+    public function cancelDelete()
+    {
+        $this->showDeleteModal = false;
+        $this->deletingEventId = null;
+        $this->deletingEventTitle = '';
+    }
+
+    /**
+     * Delete the event selected in the confirmation dialog.
+     */
+    public function deleteEvent($eventId = null)
+    {
+        $eventId = $eventId ?? $this->deletingEventId;
+
+        if (! $eventId) {
+            session()->flash('error', 'No event selected.');
+            $this->cancelDelete();
+
+            return;
+        }
+
+        try {
+            $event = Event::find($eventId);
+
             if ($event) {
                 $event->delete();
                 $this->loadEvents();
@@ -324,6 +378,8 @@ class CalendarWithEvents extends Component
         } catch (\Exception $e) {
             \Log::error('Error deleting event: '.$e->getMessage());
             session()->flash('error', 'Error deleting event: '.$e->getMessage());
+        } finally {
+            $this->cancelDelete();
         }
     }
 
@@ -333,6 +389,7 @@ class CalendarWithEvents extends Component
     public function viewEvent($eventId)
     {
         try {
+            $this->cancelDelete();
             $event = Event::find($eventId);
             if ($event) {
                 $this->viewingEventId = $eventId;
@@ -353,6 +410,7 @@ class CalendarWithEvents extends Component
     public function editEvent($eventId)
     {
         try {
+            $this->cancelDelete();
             $event = Event::find($eventId);
             if ($event) {
                 $this->viewingEventId = $eventId;
@@ -408,11 +466,7 @@ class CalendarWithEvents extends Component
         try {
             $event = Event::find($this->viewingEventId);
             if ($event) {
-                \Log::info('Updating event with ID: '.$this->viewingEventId);
-
                 $event->update($this->eventFormData());
-
-                \Log::info('Event updated successfully with ID: '.$event->id);
 
                 // Reset and close modal
                 $this->resetEventForm();
