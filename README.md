@@ -1,6 +1,6 @@
 # 📅 Calendar Package for Laravel
 
-Build beautiful, interactive Google Calendar-like calendars in Laravel using **Livewire 4**. No heavy JavaScript frameworks — just clean, reactive components with powerful backend integration.
+Build interactive, Google Calendar–style calendars in Laravel with **Livewire 4**. The UI is written as a self-contained, framework-agnostic component: no Tailwind, Bootstrap, or other CSS framework is required — it works inside any application.
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/developerawam/calender.svg?style=flat-square)](https://packagist.org/packages/developerawam/calender)
 [![Total Downloads](https://img.shields.io/packagist/dt/developerawam/calender.svg?style=flat-square)](https://packagist.org/packages/developerawam/calender)
@@ -8,120 +8,107 @@ Build beautiful, interactive Google Calendar-like calendars in Laravel using **L
 
 ## 📋 Requirements
 
-- **PHP**: 7.4+ or 8.0+
-- **Laravel**: 8.0+, 9.0+, 10.0+, 11.0+, 12.0+
-- **Livewire**: 3.0+ or 4.0+
-- **UI Framework**: Tailwind CSS 3.0+ OR Bootstrap 5.0+
-- **Database**: Any supported by Laravel (SQLite, MySQL, PostgreSQL, etc.)
-
-## 🚀 Version Info
-
-**Current Version**: 1.0.0
-
-- ✅ Full Livewire 4 support
-- ✅ Dark mode support (both Tailwind & Bootstrap)
-- ✅ Professional UI with emoji-labeled sections
-- ✅ Responsive grid layout with CSS Grid
-- ✅ Drag-and-drop event management
-- ✅ 7 color options for events
+- **PHP**: 8.1+
+- **Laravel**: 11, 12, or 13 (the Composer constraint also allows 8–10)
+- **Livewire**: 4 (the UI uses the `@assets` directive)
+- **CSS framework**: none — the package ships its own scoped stylesheet
+- **Database**: any Laravel-supported driver (SQLite, MySQL, PostgreSQL, etc.)
 
 ## ✨ Features
 
-### 📆 Interactive Calendar Components
-
-- **Month view** with date selection and drag-and-drop events
-- **Week and day view** support (configurable)
-- **Real-time event management** with create, read, update, delete operations
-- **Color-coded events** with customizable color palette
-- **Search functionality** across all events
-- **Drag-and-drop** event rescheduling
-- **Multi-day event** support
-- **🌙 Automatic Dark Mode** - Respects system dark mode preference
-
-### 🎨 Beautiful UI
-
-- Google Calendar inspired design
-- Clean, modern interface with professional modals
-- Mobile-friendly responsive layouts
-- Emoji-enhanced interface for better visual hierarchy
-- **Dual Framework Support:**
-    - 🌬️ **Tailwind CSS** (default) - Modern utility-first framework with `dark:` mode support
-    - 🅱️ **Bootstrap 5** - Component-based framework with CSS variable dark mode
-- **Dark Mode Support:**
-    - Automatic detection of system preference (`prefers-color-scheme: dark`)
-    - Smooth transitions between light and dark themes
-    - Both frameworks fully styled for dark mode
-    - No configuration needed - works out of the box
-
-### ⚡ Livewire 4 Powered
-
-- Fully reactive components
-- No page reloads needed
-- Smooth, real-time interactions
-- Built-in validation and error handling
-
-### 🔧 Highly Customizable
-
-- Extendable Livewire components
-- Configurable form fields (show/hide specific fields)
-- Custom event handlers and events
-- Pluggable custom form views
-- Support for custom Event models
-- Theme and color customization
-- Per-component custom form configuration
-
----
+- **Month view** with date selection
+- **Create, view, edit, and delete** events through modals
+- **Color-coded events** with 7 preset colors
+- **Global search** across title, description, and location
+- **Drag & drop** event rescheduling
+- **All-day and multi-day** events
+- **Native UI** — scoped under `.calender-app`, safe to drop into any layout
+- **Dark mode** — follows `prefers-color-scheme` automatically, with manual `data-theme` override
+- **Responsive** layout for desktop, tablet, and mobile
+- **Optional simple calendar** component for date picking only
 
 ## 📦 Installation
 
-### Step 1: Install Package
+### 1. Install the package
 
 ```bash
 composer require developerawam/calender
 ```
 
-### Step 2: Publish Assets & Migrations
+### 2. Publish the configuration (optional)
 
 ```bash
-# Publish migrations
-php artisan vendor:publish --tag=calender-migrations
-
-# Publish views (optional - for customization)
-php artisan vendor:publish --tag=calender-views
-
-# Publish configuration
 php artisan vendor:publish --tag=calender-config
 ```
 
-### Step 3: Run Migrations
+### 3. Run migrations
+
+Migrations are loaded automatically from the package. Publishing them is optional:
 
 ```bash
+# Optional, if you want to edit the migrations locally
+php artisan vendor:publish --tag=calender-migrations
+
 php artisan migrate
 ```
 
-### Step 4: Choose UI Framework
+The package creates a `calendar_events` table.
 
-By default, the package uses **Tailwind CSS**. To use **Bootstrap 5** instead, set in your `.env`:
+### 4. Styles
 
-```env
-CALENDAR_UI_FRAMEWORK=bootstrap
+No build step is required. Each component loads the stylesheet once per page through Livewire's `@assets` directive:
+
+```blade
+@assets
+    <link rel="stylesheet" href="{{ route('calender.assets.css') }}">
+@endassets
 ```
 
----
+The route serves the bundled CSS, or the published copy when present. If you want to customise the stylesheet, publish it:
 
-## 🚀 Quick Start
+```bash
+php artisan vendor:publish --tag=calender-assets
+# → public/vendor/calender/calender.css
+```
 
-### Basic Usage
+You can also publish the views to customise the markup:
 
-In your Blade view:
+```bash
+php artisan vendor:publish --tag=calender-views
+# → resources/views/vendor/calender/
+```
+
+## 🚀 Usage
+
+### Calendar with events
 
 ```blade
 <livewire:calendar-with-events />
 ```
 
-### With Custom Form
+### Simple date picker
 
-Use a custom form view for a specific calendar instance:
+```blade
+<livewire:calendar />
+```
+
+The simple calendar does not manage events. It dispatches a `dateSelected` browser event when a day is clicked:
+
+```blade
+<livewire:calendar />
+
+@script
+<script>
+    $wire.on('dateSelected', (event) => {
+        console.log(event.detail.date); // "2026-12-01"
+    });
+</script>
+@endscript
+```
+
+### Custom form
+
+Each calendar instance can use its own Blade form:
 
 ```blade
 <livewire:calendar-with-events
@@ -130,330 +117,194 @@ Use a custom form view for a specific calendar instance:
 />
 ```
 
-### Multiple Calendars with Different Forms
-
-Each calendar instance can have its own custom form:
-
-```blade
-<!-- Sales Events Calendar -->
-<livewire:calendar-with-events
-    :useCustomForm="true"
-    :customFormView="'forms.sales-events'"
-/>
-
-<!-- Marketing Events Calendar -->
-<livewire:calendar-with-events
-    :useCustomForm="true"
-    :customFormView="'forms.marketing-events'"
-/>
-```
-
----
-
 ## ⚙️ Configuration
 
-### Environment Variables
-
-```env
-# UI Framework: tailwind (default) or bootstrap
-CALENDAR_UI_FRAMEWORK=tailwind
-
-# Custom Event Model (if you create your own)
-CALENDAR_EVENT_MODEL=App\Models\Event
-```
-
-### Config File
-
-Publish the configuration file:
+Publish the config file first:
 
 ```bash
 php artisan vendor:publish --tag=calender-config
 ```
 
-Configure form fields visibility in `config/calender.php`:
+### Form fields
+
+Show or hide fields in the event form (`config/calender.php`):
 
 ```php
 'form_fields' => [
-    'title' => true,         // Required
+    'title' => true,
     'description' => true,
-    'start_date' => true,    // Required
-    'end_date' => true,      // Required
+    'start_date' => true,
+    'end_date' => true,
     'start_time' => true,
     'end_time' => true,
     'is_all_day' => true,
     'location' => true,
     'color' => true,
-    'reminder_minutes' => false,  // Disabled by default
-    'organizer' => false,         // Disabled by default
-    'guest_list' => false,        // Disabled by default
+    'reminder_minutes' => false, // optional fields, hidden by default
+    'organizer' => false,
+    'guest_list' => false,
 ],
 ```
 
----
+`title`, `start_date`, and `end_date` are required by validation and should stay visible.
 
-## 📝 Event Model
+### Environment variables
 
-The package includes a built-in Event model with these fields:
+```env
+# Only used when the config file is published and reads this value
+CALENDAR_EVENT_MODEL=App\Models\Event
+```
+
+> **Note:** `event_model` is reserved for a future release. The component currently uses the built-in `Developerawam\Calender\Models\Event` model. Other keys in `config/calender.php` (`timezone`, `first_day_of_week`, `days_shown_in_week`, `enable_guests`, `enable_reminders`, `default_reminder_time`, `date_format`, `time_format`) are reserved and not wired into the UI yet.
+
+## 📝 Event model
+
+The package ships with this model:
 
 ```php
+namespace Developerawam\Calender\Models;
+
 class Event extends Model
 {
+    protected $table = 'calendar_events';
+
     protected $fillable = [
-        'title',               // string, required
-        'description',         // text, nullable
-        'start_date',         // date, required
-        'end_date',           // date, required
-        'start_time',         // time, nullable
-        'end_time',           // time, nullable
-        'color',              // string (blue, red, green, yellow, purple, pink, orange)
-        'is_all_day',         // boolean
-        'location',           // string, nullable
-        'reminder_minutes',   // integer, nullable
-        'organizer',          // string, nullable
-        'guest_list',         // text, nullable
+        'title',
+        'description',
+        'start_date',
+        'end_date',
+        'start_time',
+        'end_time',
+        'color',
+        'is_all_day',
+        'location',
+        'reminder_minutes',
+        'organizer',
+        'guest_list',
+    ];
+
+    protected $casts = [
+        'start_date' => 'date',
+        'end_date' => 'date',
+        'is_all_day' => 'boolean',
+        'guest_list' => 'array',
     ];
 }
 ```
 
-### Using a Custom Event Model
+Available colors: `blue`, `red`, `green`, `yellow`, `purple`, `pink`, `orange`.
 
-1. Create your own Event model in `app/Models/Event.php`
-2. Implement the same methods as the package's Event model
-3. Set in `.env`:
+## 🗄️ Database schema
 
-```env
-CALENDAR_EVENT_MODEL=App\Models\Event
+The `calendar_events` table contains:
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | bigint | primary key |
+| `title` | string | required |
+| `description` | text | nullable |
+| `start_date` | date | required |
+| `end_date` | date | required |
+| `start_time` | time | nullable |
+| `end_time` | time | nullable |
+| `color` | string | defaults to `blue` |
+| `is_all_day` | boolean | defaults to `false` |
+| `reminder_minutes` | integer | nullable; empty means no reminder |
+| `location` | string | nullable |
+| `organizer` | string | nullable |
+| `guest_list` | json | nullable |
+| `created_at` / `updated_at` | timestamps | |
+| `deleted_at` | timestamp | soft deletes |
+
+Indexes are added on `start_date`, `end_date`, and `(start_date, end_date)`.
+
+## 🎨 UI customization
+
+All styles are scoped under `.calender-app` and use CSS custom properties, so they will not clash with your application's CSS framework.
+
+### Design tokens
+
+Override tokens in your own stylesheet:
+
+```css
+.calender-app {
+    --cal-primary: #0f766e;
+    --cal-primary-hover: #115e59;
+    --cal-primary-soft: #ecfdf5;
+    --cal-radius: 12px;
+    --cal-radius-lg: 18px;
+    --cal-font: "Inter", system-ui, sans-serif;
+}
 ```
 
----
+Available tokens include `--cal-primary`, `--cal-primary-hover`, `--cal-primary-soft`, `--cal-on-primary`, `--cal-danger`, `--cal-success`, `--cal-warning`, `--cal-bg`, `--cal-surface`, `--cal-surface-alt`, `--cal-surface-muted`, `--cal-border`, `--cal-border-strong`, `--cal-text`, `--cal-text-muted`, `--cal-text-faint`, `--cal-focus`, `--cal-shadow-sm`, `--cal-shadow-md`, `--cal-shadow-lg`, `--cal-radius-sm`, `--cal-radius`, `--cal-radius-lg`.
 
-## 🎨 UI Customization
+### Dark mode
 
-### Tailwind CSS (Default)
-
-The calendar uses Tailwind CSS classes. Customize by:
-
-1. Modifying published views in `resources/views/vendor/calender/`
-2. Override Tailwind colors in your `tailwind.config.js`
-
-### Bootstrap 5
-
-Switch to Bootstrap in `.env`:
-
-```env
-CALENDAR_UI_FRAMEWORK=bootstrap
-```
-
-Then customize:
-
-1. CSS variables in your `resources/css/app.css`
-2. Published views in `resources/views/vendor/calender/`
-
-### Color Customization
-
-Available colors: `blue`, `red`, `green`, `yellow`, `purple`, `pink`, `orange`
-
-Default color:
-
-```php
-// config/calender.php
-'default_event_color' => 'blue',
-```
-
-### 🌙 Dark Mode Support
-
-The calendar automatically detects and respects your system's dark mode preference. No configuration needed!
-
-**Features:**
-
-- **Automatic Detection** - Uses `prefers-color-scheme: dark` media query
-- **Both Frameworks** - Works seamlessly with Tailwind CSS and Bootstrap 5
-- **Complete Styling** - All elements (calendar cells, modals, forms, buttons) styled for dark mode
-- **Smooth Transitions** - Professional appearance in both light and dark modes
-
-**Technical Implementation:**
-
-For **Tailwind CSS** (default):
-
-- Dark mode utilities added with `dark:` prefix
-- All form inputs, modals, and buttons have dark variants
-- Colors maintain consistency with light mode
-
-For **Bootstrap 5**:
-
-- Root wrapper uses `data-bs-theme="auto"` for auto detection
-- CSS media queries override Bootstrap's color scheme
-- Form controls and components properly styled in dark mode
-
-**User Experience:**
-
-- When your OS is set to dark mode, the calendar automatically switches
-- When you switch your OS preference, the calendar updates in real-time
-- No manual toggle button needed - follows system settings
-
----
-
-## 🎯 Features in Detail
-
-### Calendar Views
-
-- **Month View** (Default) - Full month calendar grid
-- **Week View** (Configurable) - 7-day week view
-- **Day View** (Configurable) - Single day events
-
-### Event Management
-
-#### Create Events
-
-- Click a date to create an event
-- Auto-filled with selected date
-- Professional modal with emoji-labeled form sections
-- Real-time validation with helpful error messages
-
-#### View Events
-
-- Click event to see professional event details modal
-- Color-coded header bar matching event color
-- Organized sections: Date & Time, Description, Location, Guests, Organizer
-- Color badge showing event category
-- Timestamp information (created and last updated)
-
-#### Edit Events
-
-- Click "Edit" button from event details modal
-- Professional form with organized sections:
-    - 📌 **Basic Information** - Event title
-    - 📅 **Date & Time** - Start/end dates, times, all-day toggle
-    - ✨ **Event Details** - Location, description, color, reminders
-    - 👥 **Guests & Organizer** - Attendees and organizer info (optional)
-- All fields are editable
-- Supports dragging events to new dates
-- Changes saved in real-time
-
-#### Delete Events
-
-- Click "Delete" button with confirmation dialog
-- Prevents accidental deletion
-- Immediate feedback
-
-### Search
-
-- Global search across all events
-- Searches: title, description, location
-- Real-time results as you type
-
-### Advanced Features
-
-#### Drag & Drop
-
-- Drag events to new dates with smooth animations
-- Automatic date recalculation when dropped
-- Preserves event duration for multi-day events
-- Visual feedback with drag-over highlighting
-- Grid-based layout ensures proper alignment
-
-#### All-Day Events
-
-- Toggle "All Day" flag in event form
-- Time fields auto-hide for all-day events
-- Better visual distinction in calendar view
-- Prevents scheduling time for all-day events
-
-#### Reminders
-
-- Set reminder time in minutes before event
-- Customizable per event (if enabled in config)
-- Optional field controlled by configuration
-
-#### Multi-Day Events
-
-- Events spanning multiple days display properly
-- Automatic duration calculation
-- Drag across dates to extend duration
-- Proper visual rendering in calendar grid
-
-#### Event Search
-
-- Global search across all events
-- Searches: title, description, location, organizer
-- Real-time results filtering
-- Quick access to specific events without date navigation
-
----
-
-## 📋 Creating Custom Forms
-
-### Default Form Structure
-
-By default, the package provides a professional form with organized sections:
-
-**Modal Organization:**
-
-- 📌 **Basic Information** - Event title (required)
-- 📅 **Date & Time** - Start/end dates, times, all-day toggle
-- ✨ **Event Details** - Location, description, color picker, reminders
-- 👥 **Guests & Organizer** - Organizer and guest list (optional fields)
-
-**Form Features:**
-
-- Emoji-labeled sections for visual hierarchy
-- Real-time validation feedback
-- Dark mode compatible
-- Responsive design across all screen sizes
-- Error messages clearly displayed
-- Smooth modal transitions
-
-### Default vs Custom Forms
-
-The package provides two form options:
-
-**Using Default Form (Recommended):**
-
-- Professional pre-built form with organized sections
-- Emoji labels for better visual hierarchy
-- Real-time validation
-- Dark mode support
-- Responsive design
-- No additional setup needed
-
-**When to Use Custom Form:**
-
-- Need specific field arrangement
-- Want to add extra validation logic
-- Require specialized form styling
-- Need to integrate with external systems
-
-To use a custom form for specific needs:
-
-### Step 1: Create Custom Form View
-
-Create `resources/views/forms/custom-event-form.blade.php`:
+Dark mode follows the operating system by default. You can also force a theme by adding `data-theme` to `.calender-app` or any ancestor:
 
 ```blade
-<div class="space-y-4">
-    <div>
-        <label class="block text-sm font-medium text-gray-700">Event Title</label>
-        <input wire:model="eventForm.title" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md">
-        @error('eventForm.title') <span class="text-xs text-red-600">{{ $message }}</span> @enderror
+{{-- Force dark --}}
+<div data-theme="dark">
+    <livewire:calendar-with-events />
+</div>
+
+{{-- Force light, even when the OS is dark --}}
+<div data-theme="light">
+    <livewire:calendar-with-events />
+</div>
+```
+
+```css
+/* Custom dark tokens */
+[data-theme="dark"] .calender-app {
+    --cal-primary: #38bdf8;
+    --cal-bg: #020617;
+    --cal-surface: #0f172a;
+}
+```
+
+### Published views
+
+Publish and edit the Blade views when you need structural changes:
+
+```bash
+php artisan vendor:publish --tag=calender-views
+```
+
+## 🧩 Custom event form
+
+Create a Blade view and pass it to the component. The form has access to the component's public state and methods.
+
+```blade
+{{-- resources/views/forms/custom-event-form.blade.php --}}
+<div class="cal-form">
+    <div class="cal-field">
+        <label class="cal-label" for="event-title">Event title</label>
+        <input id="event-title" type="text" class="cal-input" wire:model="eventForm.title">
+        @error('eventForm.title')
+            <span class="cal-error">{{ $message }}</span>
+        @enderror
     </div>
 
-    <div>
-        <label class="block text-sm font-medium text-gray-700">Date</label>
-        <input wire:model="eventForm.start_date" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+    <div class="cal-field">
+        <label class="cal-label" for="event-date">Date</label>
+        <input id="event-date" type="date" class="cal-input" wire:model="eventForm.start_date">
+        @error('eventForm.start_date')
+            <span class="cal-error">{{ $message }}</span>
+        @enderror
     </div>
 
-    <div class="flex gap-2">
-        <button wire:click="saveEvent" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-            Save
-        </button>
-        <button wire:click="closeEventModal" class="px-4 py-2 bg-gray-300 text-gray-900 rounded-md hover:bg-gray-400">
+    <div class="cal-form-actions">
+        <button type="button" class="cal-btn cal-btn--ghost" wire:click="closeEventModal">
             Cancel
+        </button>
+        <button type="button" class="cal-btn cal-btn--primary" wire:click="saveEvent">
+            Save event
         </button>
     </div>
 </div>
 ```
-
-### Step 2: Use Custom Form in Component
 
 ```blade
 <livewire:calendar-with-events
@@ -462,234 +313,107 @@ Create `resources/views/forms/custom-event-form.blade.php`:
 />
 ```
 
-### Available Form Data
+Available form data includes `eventForm.title`, `eventForm.description`, `eventForm.start_date`, `eventForm.end_date`, `eventForm.start_time`, `eventForm.end_time`, `eventForm.is_all_day`, `eventForm.location`, `eventForm.color`, `eventForm.reminder_minutes`, `eventForm.organizer`, and `eventForm.guest_list`. Component state includes `$isEditingEvent` and `$showEventModal`.
 
-Your custom form has access to:
+## 🔌 Events & listeners
+
+The component dispatches these browser events:
+
+| Event | When |
+| --- | --- |
+| `eventCreated` | after an event is created |
+| `eventUpdated` | after an event is updated |
+| `eventDeleted` | after an event is deleted |
+| `dateSelected` | when a date is selected in the simple calendar |
+
+Listen from a parent Livewire component or a Blade `@script` block:
 
 ```blade
-<!-- Current form data -->
-{{ $eventForm['title'] }}
-{{ $eventForm['start_date'] }}
-{{ $eventForm['end_date'] }}
-{{ $eventForm['start_time'] }}
-{{ $eventForm['end_time'] }}
-{{ $eventForm['description'] }}
-{{ $eventForm['location'] }}
-{{ $eventForm['color'] }}
-{{ $eventForm['is_all_day'] }}
+@script
+<script>
+    $wire.on('eventCreated', () => {
+        console.log('Event created');
+    });
 
-<!-- Component state -->
-{{ $isEditingEvent }}
-{{ $showEventModal }}
+    $wire.on('eventUpdated', () => {
+        console.log('Event updated');
+    });
 
-<!-- Available colors -->
-@foreach(['blue', 'red', 'green', 'yellow', 'purple', 'pink', 'orange'] as $color)
-    <!-- Use color in your form -->
-@endforeach
+    $wire.on('eventDeleted', () => {
+        console.log('Event deleted');
+    });
+</script>
+@endscript
 ```
 
----
+Or globally in your JavaScript:
 
-## 🔌 Events & Listeners
-
-The package dispatches Livewire events for key actions. Listen to them:
-
-```javascript
-// resources/js/app.js
-document.addEventListener("livewire:navigate", () => {
-    Livewire.listen("eventCreated", (eventData) => {
-        console.log("Event created:", eventData);
-        // Handle event creation
-    });
-
-    Livewire.listen("eventUpdated", (eventData) => {
-        console.log("Event updated:", eventData);
-        // Handle event update
-    });
-
-    Livewire.listen("eventDeleted", (eventData) => {
-        console.log("Event deleted:", eventData);
-        // Handle event deletion
+```js
+document.addEventListener('livewire:init', () => {
+    Livewire.on('eventCreated', () => {
+        console.log('Event created');
     });
 });
 ```
 
----
-
-## 🗄️ Database Schema
-
-The package creates the `events` table with:
-
-```sql
-CREATE TABLE events (
-    id BIGINT PRIMARY KEY,
-    title VARCHAR(255) NOT NULL,
-    description LONGTEXT,
-    start_date DATE NOT NULL,
-    end_date DATE NOT NULL,
-    start_time TIME,
-    end_time TIME,
-    color VARCHAR(50),
-    is_all_day BOOLEAN DEFAULT 0,
-    location VARCHAR(255),
-    reminder_minutes INT,
-    organizer VARCHAR(255),
-    guest_list LONGTEXT,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP,
-);
-```
-
----
-
 ## 🐛 Troubleshooting
 
-### Calendar Not Showing
+### The calendar renders without styles
 
-- Ensure migrations are run: `php artisan migrate`
-- Check Livewire is installed: `composer require livewire/livewire`
-- Verify UI framework assets are loaded
+- Clear cached routes and views:
 
-### Events Not Appearing
+    ```bash
+    php artisan route:clear
+    php artisan view:clear
+    ```
 
-- Check database has events: `php artisan tinker` → `Event::all()`
-- Verify event dates are valid: `start_date <= end_date`
-- Check colors match available palette
+- Confirm the asset route exists:
 
-### Custom Form Not Showing
+    ```bash
+    php artisan route:list --name=calender
+    ```
 
-- Verify view path is correct: `php artisan view:cache --clear`
-- Check syntax in custom form view
-- Ensure Blade directives are properly closed
+- If you published the asset, check `public/vendor/calender/calender.css`.
 
-### Styling Issues
+### Events are not appearing
 
-- Clear Tailwind/Bootstrap CSS cache
-- Run `npm run build` or `npm run dev`
-- Check CSS framework dependencies
+- Run the migrations: `php artisan migrate`
+- Check the record's `start_date`/`end_date` values
+- Confirm the `color` is one of the supported palette values
 
----
+### Changes to published views are not visible
 
-## 📱 Responsive Design
-
-The calendar is fully responsive with a professional layout:
-
-### Desktop (1024px+)
-
-- Full month view calendar grid (7 columns × 6 rows)
-- Sidebar with event list and search
-- Optimized spacing for event display
-- Professional modals and forms
-
-### Tablet (768px-1023px)
-
-- Adjusted grid layout for smaller screens
-- Responsive sidebar placement
-- Touch-friendly event interactions
-- Optimized modal sizing
-
-### Mobile (< 768px)
-
-- Single-column stacked layout
-- Grid adjusted for narrow screens
-- Full-width modals and forms
-- Touch-optimized buttons and controls
-- Optimized event cell heights
-
-**Grid Implementation:**
-
-- Uses CSS Grid for perfect 7-column layout: `grid-template-columns: repeat(7, minmax(0, 1fr))`
-- Consistent cell sizing regardless of content
-- Event text ellipsis with proper overflow handling
-- Maintains responsive behavior across all breakpoints
-
----
-
-## 🌙 Dark Mode Developer Guide
-
-### How It Works
-
-**Tailwind CSS Implementation:**
-
-```css
-/* Uses Tailwind's dark: prefix utilities */
-<div class="bg-white dark:bg-slate-800 text-gray-900 dark:text-white">
-    Calendar content
-</div>
+```bash
+php artisan view:clear
 ```
 
-**Bootstrap Implementation:**
+### Custom event form is not showing
 
-```html
-<!-- Root wrapper with auto dark mode detection -->
-<div data-bs-theme="auto">
-    <!-- Calendar content -->
-</div>
+- Verify the view path passed to `customFormView`
+- Make sure `useCustomForm` is `true`
+- Clear the view cache
 
-<!-- CSS media query with attribute selector -->
-@media (prefers-color-scheme: dark) { [data-bs-theme="auto"] .calendar-day {
-background-color: #212529 !important; color: #e9ecef !important; } }
-```
+## 📱 Responsive behavior
 
-### Customizing Dark Mode Colors
+- **Desktop**: calendar grid with a sidebar for the day's events and search results
+- **Tablet**: tighter grid and sidebar spacing
+- **Mobile**: stacked layout, full-width modals, touch-friendly controls
 
-**For Tailwind CSS:**
-Modify your `tailwind.config.js`:
+The grid uses `grid-template-columns: repeat(7, minmax(0, 1fr))` for consistent day sizing.
 
-```js
-module.exports = {
-    darkMode: "media", // Uses prefers-color-scheme
-    theme: {
-        extend: {
-            colors: {
-                slate: {
-                    800: "#your-color",
-                    900: "#your-color",
-                },
-            },
-        },
-    },
-};
-```
+## ⚡ Performance tips
 
-**For Bootstrap:**
-Override in `resources/css/app.css`:
-
-```css
-@media (prefers-color-scheme: dark) {
-    [data-bs-theme="auto"] {
-        --bs-body-bg: #your-dark-bg;
-        --bs-body-color: #your-light-text;
-    }
-}
-```
-
----
-
-1. **Pagination**: For 1000+ events, implement date range filtering
-2. **Caching**: Cache recurring events
-3. **Lazy Loading**: Use Livewire's lazy directive for large lists
-4. **Indexing**: Add database indexes to `start_date`, `end_date`, `title`
-
-```sql
-ALTER TABLE events ADD INDEX idx_start_date (start_date);
-ALTER TABLE events ADD INDEX idx_end_date (end_date);
-ALTER TABLE events ADD INDEX idx_title (title);
-```
-
----
+- Add indexes on columns you filter by (the package already indexes the date columns)
+- Use date-range queries instead of loading every event
+- Paginate large search result sets at the application level if needed
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
----
+Contributions are welcome. Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## 📄 License
 
 This package is open-sourced software licensed under the [MIT license](LICENSE.md).
-
----
 
 ## 🙏 Support
 

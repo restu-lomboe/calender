@@ -1,56 +1,55 @@
 {
-    "name": "developerawam/calender",
-    "description": "Build beautiful, dynamic calendars in Laravel using Livewire. No heavy JavaScript frameworks — just clean, reactive components and powerful backend integration.",
-    "keywords": [
-        "developerawam",
-        "calender"
-    ],
-    "homepage": "https://github.com/developerawam/calender",
-    "license": "MIT",
-    "type": "library",
-    "version": "1.0.0",
-    "authors": [
-        {
-            "name": "Developer Awam",
-            "email": "info@developerawam.com",
-            "role": "Developer"
-        }
-    ],
-    "require": {
-        "php": "^7.4|^8.0",
-        "illuminate/support": "^8.0|^9.0|^10.0|^11.0|^12.0",
-        "livewire/livewire": "^3.0|^4.0",
-        "nesbot/carbon": "^2.0|^3.0"
-    },
-    "require-dev": {
-        "orchestra/testbench": "^6.0",
-        "phpunit/phpunit": "^9.0"
-    },
-    "autoload": {
-        "psr-4": {
-            "Developerawam\\Calender\\": "src"
-        }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "Developerawam\\Calender\\Tests\\": "tests"
-        }
-    },
-    "scripts": {
-        "test": "vendor/bin/phpunit",
-        "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
-    },
-    "config": {
-        "sort-packages": true
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Developerawam\\Calender\\CalenderServiceProvider"
-            ],
-            "aliases": {
-                "Calender": "Developerawam\\Calender\\CalenderFacade"
-            }
-        }
+  "name": "developerawam/calender",
+  "description": "Build beautiful, dynamic calendars in Laravel using Livewire. No heavy JavaScript frameworks — just clean, reactive components and powerful backend integration.",
+  "keywords": [
+    "developerawam",
+    "calender"
+  ],
+  "homepage": "https://github.com/developerawam/calender",
+  "license": "MIT",
+  "type": "library",
+  "authors": [
+    {
+      "name": "Developer Awam",
+      "email": "info@developerawam.com",
+      "role": "Developer"
     }
+  ],
+  "require": {
+    "php": "^7.4|^8.0",
+    "illuminate/support": "^8.0|^9.0|^10.0|^11.0|^12.0|^13.0",
+    "livewire/livewire": "^3.0|^4.0",
+    "nesbot/carbon": "^2.0|^3.0"
+  },
+  "require-dev": {
+    "orchestra/testbench": "^6.0",
+    "phpunit/phpunit": "^9.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Developerawam\\Calender\\": "src"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Developerawam\\Calender\\Tests\\": "tests"
+    }
+  },
+  "scripts": {
+    "test": "vendor/bin/phpunit",
+    "test-coverage": "vendor/bin/phpunit --coverage-html coverage"
+  },
+  "config": {
+    "sort-packages": true
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Developerawam\\Calender\\CalenderServiceProvider"
+      ],
+      "aliases": {
+        "Calender": "Developerawam\\Calender\\CalenderFacade"
+      }
+    }
+  }
 }

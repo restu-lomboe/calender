@@ -1,0 +1,1206 @@
+/* ==========================================================================
+   Calender — framework-agnostic UI
+   All rules are scoped under .calender-app so the component can live inside
+   Tailwind, Bootstrap, or plain CSS applications without leaking styles.
+   ========================================================================== */
+
+.calender-app {
+    /* Design tokens (light theme) */
+    --cal-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, "Noto Sans", sans-serif;
+    --cal-primary: #2563eb;
+    --cal-primary-hover: #1d4ed8;
+    --cal-primary-soft: #eff6ff;
+    --cal-on-primary: #ffffff;
+    --cal-danger: #dc2626;
+    --cal-danger-hover: #b91c1c;
+    --cal-danger-soft: #fef2f2;
+    --cal-success: #15803d;
+    --cal-success-soft: #f0fdf4;
+    --cal-warning: #b45309;
+    --cal-warning-soft: #fffbeb;
+    --cal-bg: #f5f6f8;
+    --cal-surface: #ffffff;
+    --cal-surface-alt: #f8fafc;
+    --cal-surface-muted: #f1f5f9;
+    --cal-border: #e2e8f0;
+    --cal-border-strong: #cbd5e1;
+    --cal-text: #0f172a;
+    --cal-text-muted: #64748b;
+    --cal-text-faint: #94a3b8;
+    --cal-focus: rgba(37, 99, 235, 0.35);
+    --cal-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --cal-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    --cal-shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.24);
+    --cal-radius-sm: 6px;
+    --cal-radius: 10px;
+    --cal-radius-lg: 16px;
+
+    color: var(--cal-text);
+    font-family: var(--cal-font);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Dark theme: follows the OS by default, can be forced with data-theme. */
+@media (prefers-color-scheme: dark) {
+    .calender-app:not([data-theme="light"]) {
+        --cal-primary: #3b82f6;
+        --cal-primary-hover: #60a5fa;
+        --cal-primary-soft: #172554;
+        --cal-on-primary: #ffffff;
+        --cal-danger: #f87171;
+        --cal-danger-hover: #fca5a5;
+        --cal-danger-soft: #3f1a1a;
+        --cal-success: #4ade80;
+        --cal-success-soft: #14301f;
+        --cal-warning: #fbbf24;
+        --cal-warning-soft: #3a2c0b;
+        --cal-bg: #0b1220;
+        --cal-surface: #111827;
+        --cal-surface-alt: #0f172a;
+        --cal-surface-muted: #1e293b;
+        --cal-border: #1f2937;
+        --cal-border-strong: #334155;
+        --cal-text: #e5e7eb;
+        --cal-text-muted: #94a3b8;
+        --cal-text-faint: #64748b;
+        --cal-focus: rgba(96, 165, 250, 0.45);
+        --cal-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+        --cal-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+        --cal-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+}
+
+.calender-app[data-theme="dark"],
+[data-theme="dark"] .calender-app {
+    --cal-primary: #3b82f6;
+    --cal-primary-hover: #60a5fa;
+    --cal-primary-soft: #172554;
+    --cal-on-primary: #ffffff;
+    --cal-danger: #f87171;
+    --cal-danger-hover: #fca5a5;
+    --cal-danger-soft: #3f1a1a;
+    --cal-success: #4ade80;
+    --cal-success-soft: #14301f;
+    --cal-warning: #fbbf24;
+    --cal-warning-soft: #3a2c0b;
+    --cal-bg: #0b1220;
+    --cal-surface: #111827;
+    --cal-surface-alt: #0f172a;
+    --cal-surface-muted: #1e293b;
+    --cal-border: #1f2937;
+    --cal-border-strong: #334155;
+    --cal-text: #e5e7eb;
+    --cal-text-muted: #94a3b8;
+    --cal-text-faint: #64748b;
+    --cal-focus: rgba(96, 165, 250, 0.45);
+    --cal-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --cal-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --cal-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+    [data-theme="light"] .calender-app {
+        --cal-primary: #2563eb;
+        --cal-primary-hover: #1d4ed8;
+        --cal-primary-soft: #eff6ff;
+        --cal-on-primary: #ffffff;
+        --cal-danger: #dc2626;
+        --cal-danger-hover: #b91c1c;
+        --cal-danger-soft: #fef2f2;
+        --cal-success: #15803d;
+        --cal-success-soft: #f0fdf4;
+        --cal-warning: #b45309;
+        --cal-warning-soft: #fffbeb;
+        --cal-bg: #f5f6f8;
+        --cal-surface: #ffffff;
+        --cal-surface-alt: #f8fafc;
+        --cal-surface-muted: #f1f5f9;
+        --cal-border: #e2e8f0;
+        --cal-border-strong: #cbd5e1;
+        --cal-text: #0f172a;
+        --cal-text-muted: #64748b;
+        --cal-text-faint: #94a3b8;
+        --cal-focus: rgba(37, 99, 235, 0.35);
+        --cal-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+        --cal-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+        --cal-shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.24);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Local reset (scoped)
+   -------------------------------------------------------------------------- */
+
+.calender-app,
+.calender-app *,
+.calender-app *::before,
+.calender-app *::after {
+    box-sizing: border-box;
+}
+
+.calender-app .cal-icon {
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+    display: inline-block;
+    vertical-align: -0.125em;
+}
+
+/* --------------------------------------------------------------------------
+   Layout
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.calender-app .cal-main,
+.calender-app .cal-side {
+    min-width: 0;
+}
+
+.calender-app .cal-side {
+    position: sticky;
+    top: 24px;
+}
+
+.calender-app .cal-card {
+    background: var(--cal-surface);
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-radius-lg);
+    box-shadow: var(--cal-shadow-sm);
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid var(--cal-border-strong);
+    border-radius: var(--cal-radius-sm);
+    background: var(--cal-surface);
+    color: var(--cal-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease,
+        color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.calender-app .cal-btn:hover {
+    background: var(--cal-surface-alt);
+    border-color: var(--cal-border-strong);
+}
+
+.calender-app .cal-btn:focus-visible {
+    outline: 2px solid var(--cal-focus);
+    outline-offset: 1px;
+}
+
+.calender-app .cal-btn--primary {
+    background: var(--cal-primary);
+    border-color: var(--cal-primary);
+    color: var(--cal-on-primary);
+}
+
+.calender-app .cal-btn--primary:hover {
+    background: var(--cal-primary-hover);
+    border-color: var(--cal-primary-hover);
+}
+
+.calender-app .cal-btn--danger {
+    color: var(--cal-danger);
+    border-color: transparent;
+    background: transparent;
+}
+
+.calender-app .cal-btn--danger:hover {
+    background: var(--cal-danger-soft);
+    color: var(--cal-danger-hover);
+}
+
+.calender-app .cal-btn--ghost {
+    background: transparent;
+    border-color: transparent;
+}
+
+.calender-app .cal-btn--ghost:hover {
+    background: var(--cal-surface-muted);
+}
+
+.calender-app .cal-btn--icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 15px;
+}
+
+.calender-app .cal-btn--sm {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.calender-app .cal-btn[data-loading] {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.calender-app .cal-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   Header / toolbar
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-head {
+    padding: 20px;
+    border-bottom: 1px solid var(--cal-border);
+    background: var(--cal-surface);
+}
+
+.calender-app .cal-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.calender-app .cal-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--cal-text);
+}
+
+.calender-app .cal-subtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-nav {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.calender-app .cal-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Form controls
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-field {
+    display: block;
+    min-width: 0;
+}
+
+.calender-app .cal-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-input,
+.calender-app .cal-select,
+.calender-app .cal-textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--cal-border-strong);
+    border-radius: var(--cal-radius-sm);
+    background: var(--cal-surface);
+    color: var(--cal-text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.calender-app .cal-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px;
+}
+
+.calender-app .cal-textarea {
+    resize: vertical;
+    min-height: 76px;
+}
+
+.calender-app .cal-input:focus,
+.calender-app .cal-select:focus,
+.calender-app .cal-textarea:focus {
+    outline: none;
+    border-color: var(--cal-primary);
+    box-shadow: 0 0 0 3px var(--cal-focus);
+}
+
+.calender-app .cal-input::placeholder,
+.calender-app .cal-textarea::placeholder {
+    color: var(--cal-text-faint);
+}
+
+.calender-app .cal-input[type="date"],
+.calender-app .cal-input[type="time"] {
+    min-height: 38px;
+}
+
+.calender-app .cal-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-radius-sm);
+    background: var(--cal-surface-alt);
+    cursor: pointer;
+}
+
+.calender-app .cal-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--cal-primary);
+    cursor: pointer;
+}
+
+.calender-app .cal-check span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cal-text);
+}
+
+.calender-app .cal-error {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--cal-danger);
+}
+
+/* --------------------------------------------------------------------------
+   Calendar grid
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-body {
+    padding: 20px;
+}
+
+.calender-app .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.calender-app .cal-weekday {
+    padding: 6px 0;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--cal-text-muted);
+    border-bottom: 1px solid var(--cal-border);
+}
+
+.calender-app .cal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.calender-app .cal-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.calender-app .cal-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    min-height: 104px;
+    padding: 8px;
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-radius);
+    background: var(--cal-surface);
+    color: var(--cal-text);
+    font-family: inherit;
+    font-size: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.calender-app .cal-day--compact {
+    min-height: 76px;
+}
+
+.calender-app .cal-day:hover {
+    border-color: var(--cal-border-strong);
+    background: var(--cal-surface-alt);
+}
+
+.calender-app .cal-day.is-outside {
+    background: var(--cal-surface-muted);
+    color: var(--cal-text-faint);
+}
+
+.calender-app .cal-day.is-outside:hover {
+    background: var(--cal-surface-alt);
+}
+
+.calender-app .cal-day.is-selected {
+    border-color: var(--cal-primary);
+    box-shadow: 0 0 0 2px var(--cal-focus);
+}
+
+.calender-app .cal-day.is-drag-over {
+    border-color: var(--cal-primary);
+    background: var(--cal-primary-soft);
+    box-shadow: 0 0 0 2px var(--cal-focus);
+}
+
+.calender-app .cal-day-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: inherit;
+}
+
+.calender-app .cal-day.is-today .cal-day-num {
+    background: var(--cal-primary);
+    color: var(--cal-on-primary);
+}
+
+.calender-app .cal-day-events {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.calender-app .cal-chip {
+    display: block;
+    width: 100%;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--cal-chip-color, var(--cal-primary));
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: grab;
+    transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+.calender-app .cal-chip:hover {
+    filter: brightness(1.06);
+}
+
+.calender-app .cal-chip:active {
+    cursor: grabbing;
+}
+
+.calender-app .cal-chip:focus-visible {
+    outline: 2px solid var(--cal-primary);
+    outline-offset: 1px;
+}
+
+.calender-app .cal-chip--more {
+    background: var(--cal-surface-muted);
+    color: var(--cal-text-muted);
+    cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-side-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--cal-border);
+}
+
+.calender-app .cal-side-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cal-text);
+}
+
+.calender-app .cal-search {
+    position: relative;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--cal-border);
+}
+
+.calender-app .cal-search .cal-input {
+    padding-left: 34px;
+}
+
+.calender-app .cal-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 30px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    color: var(--cal-text-faint);
+    font-size: 15px;
+    pointer-events: none;
+}
+
+.calender-app .cal-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 26px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cal-text-muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.calender-app .cal-search-clear:hover {
+    background: var(--cal-surface-muted);
+    color: var(--cal-text);
+}
+
+.calender-app .cal-list {
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.calender-app .cal-list-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 8px 20px;
+    background: var(--cal-primary-soft);
+    border-bottom: 1px solid var(--cal-border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--cal-primary);
+}
+
+.calender-app .cal-item {
+    --cal-item-color: var(--cal-primary);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px 12px 18px;
+    border: 0;
+    border-bottom: 1px solid var(--cal-border);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.calender-app .cal-item:last-child {
+    border-bottom: 0;
+}
+
+.calender-app .cal-item::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 0;
+    width: 4px;
+    border-radius: 0 3px 3px 0;
+    background: var(--cal-item-color);
+}
+
+.calender-app .cal-item:hover {
+    background: var(--cal-surface-alt);
+}
+
+.calender-app .cal-item:focus-visible {
+    outline: 2px solid var(--cal-focus);
+    outline-offset: -2px;
+}
+
+.calender-app .cal-item-main {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.calender-app .cal-item-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.calender-app .cal-item-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cal-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.calender-app .cal-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-item-meta .cal-icon {
+    font-size: 12px;
+}
+
+.calender-app .cal-item-actions {
+    display: flex;
+    gap: 2px;
+    flex: 0 0 auto;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.calender-app .cal-item:hover .cal-item-actions,
+.calender-app .cal-item:focus-within .cal-item-actions {
+    opacity: 1;
+}
+
+.calender-app .cal-empty {
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-empty-icon {
+    display: inline-flex;
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: var(--cal-text-faint);
+}
+
+.calender-app .cal-empty p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.calender-app .cal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--cal-border);
+    background: var(--cal-surface-alt);
+    font-size: 12px;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-footer strong {
+    color: var(--cal-text);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Badges, alerts, sections
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--cal-badge-soft, var(--cal-primary-soft));
+    color: var(--cal-badge-color, var(--cal-primary));
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.calender-app .cal-badge--muted {
+    background: var(--cal-surface-muted);
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-alert {
+    padding: 10px 12px;
+    border-radius: var(--cal-radius-sm);
+    border: 1px solid transparent;
+    font-size: 13px;
+}
+
+.calender-app .cal-alert--success {
+    background: var(--cal-success-soft);
+    border-color: var(--cal-success);
+    color: var(--cal-success);
+}
+
+.calender-app .cal-alert--error {
+    background: var(--cal-danger-soft);
+    border-color: var(--cal-danger);
+    color: var(--cal-danger);
+}
+
+.calender-app .cal-toast {
+    margin-bottom: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Modals
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(15, 23, 42, 0.55);
+    animation: cal-fade 0.15s ease-out;
+}
+
+.calender-app .cal-modal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 901;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.calender-app .cal-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100vh - 32px);
+    background: var(--cal-surface);
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-radius-lg);
+    box-shadow: var(--cal-shadow-lg);
+    animation: cal-pop 0.18s ease-out;
+}
+
+.calender-app .cal-modal--sm {
+    max-width: 440px;
+}
+
+.calender-app .cal-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--cal-border);
+    flex: 0 0 auto;
+}
+
+.calender-app .cal-modal-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cal-text);
+}
+
+.calender-app .cal-modal-subtitle {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.calender-app .cal-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--cal-border);
+    flex: 0 0 auto;
+}
+
+.calender-app .cal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cal-text-muted);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.calender-app .cal-close:hover {
+    background: var(--cal-surface-muted);
+    color: var(--cal-text);
+}
+
+.calender-app .cal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.calender-app .cal-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.calender-app .cal-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.calender-app .cal-section + .cal-section {
+    padding-top: 18px;
+    border-top: 1px solid var(--cal-border);
+}
+
+.calender-app .cal-section-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.calender-app .cal-color-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.calender-app .cal-swatch {
+    --cal-swatch-color: var(--cal-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 6px;
+    border: 2px solid transparent;
+    border-radius: var(--cal-radius-sm);
+    background: var(--cal-swatch-color);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.calender-app .cal-swatch:hover {
+    transform: translateY(-1px);
+}
+
+.calender-app .cal-swatch.is-active {
+    box-shadow: 0 0 0 2px var(--cal-surface), 0 0 0 4px var(--cal-swatch-color);
+}
+
+.calender-app .cal-swatch:focus-visible {
+    outline: 2px solid var(--cal-text);
+    outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Event detail modal
+   -------------------------------------------------------------------------- */
+
+.calender-app .cal-detail-accent {
+    height: 4px;
+    background: var(--cal-detail-color, var(--cal-primary));
+    flex: 0 0 auto;
+}
+
+.calender-app .cal-detail-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--cal-border);
+    background: linear-gradient(90deg, var(--cal-primary-soft), transparent);
+    flex: 0 0 auto;
+}
+
+.calender-app .cal-detail-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.calender-app .cal-detail-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--cal-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calender-app .cal-detail-desc {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-detail-block {
+    padding: 12px;
+    border: 1px solid var(--cal-border);
+    border-radius: var(--cal-radius-sm);
+    background: var(--cal-surface-alt);
+}
+
+.calender-app .cal-detail-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--cal-radius-sm);
+    background: var(--cal-surface-alt);
+}
+
+.calender-app .cal-detail-row + .cal-detail-row {
+    margin-top: 8px;
+}
+
+.calender-app .cal-detail-row-icon {
+    display: inline-flex;
+    font-size: 16px;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-detail-label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-detail-value {
+    margin: 1px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cal-text);
+    word-break: break-word;
+}
+
+.calender-app .cal-detail-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--cal-text-muted);
+}
+
+.calender-app .cal-detail-meta + .cal-detail-meta {
+    margin-top: 4px;
+}
+
+.calender-app .cal-detail-meta strong {
+    color: var(--cal-text);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Animations
+   -------------------------------------------------------------------------- */
+
+@keyframes cal-fade {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes cal-pop {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calender-app *,
+    .calender-app *::before,
+    .calender-app *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1024px) {
+    .calender-app .cal-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .calender-app .cal-side {
+        position: static;
+    }
+}
+
+@media (max-width: 640px) {
+    .calender-app .cal-item-actions {
+        opacity: 1;
+    }
+    .calender-app .cal-head,
+    .calender-app .cal-body {
+        padding: 14px;
+    }
+
+    .calender-app .cal-title {
+        font-size: 17px;
+    }
+
+    .calender-app .cal-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .calender-app .cal-weekdays,
+    .calender-app .cal-week {
+        gap: 4px;
+    }
+
+    .calender-app .cal-grid {
+        gap: 4px;
+    }
+
+    .calender-app .cal-day {
+        min-height: 68px;
+        padding: 5px;
+        border-radius: var(--cal-radius-sm);
+    }
+
+    .calender-app .cal-day--compact {
+        min-height: 56px;
+    }
+
+    .calender-app .cal-day-num {
+        width: 20px;
+        height: 20px;
+        font-size: 12px;
+    }
+
+    .calender-app .cal-chip {
+        font-size: 10px;
+        padding: 1px 4px;
+    }
+
+    .calender-app .cal-weekday {
+        font-size: 10px;
+        letter-spacing: 0;
+    }
+
+    .calender-app .cal-color-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .calender-app .cal-modal-layer {
+        padding: 0;
+        align-items: flex-end;
+    }
+
+    .calender-app .cal-modal {
+        max-width: none;
+        max-height: 92vh;
+        border-radius: var(--cal-radius-lg) var(--cal-radius-lg) 0 0;
+    }
+}

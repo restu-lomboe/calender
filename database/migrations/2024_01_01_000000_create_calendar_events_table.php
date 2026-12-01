@@ -21,7 +21,7 @@ return new class extends Migration
             $table->time('end_time')->nullable();
             $table->string('color')->default('blue');
             $table->boolean('is_all_day')->default(false);
-            $table->integer('reminder_minutes')->default(15);
+            $table->integer('reminder_minutes')->nullable();
             $table->string('location')->nullable();
             $table->string('organizer')->nullable();
             $table->json('guest_list')->nullable();

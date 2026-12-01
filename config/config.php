@@ -6,17 +6,6 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | UI Framework
-    |--------------------------------------------------------------------------
-    |
-    | Choose the CSS framework for calendar UI
-    | Options: 'tailwind' (default), 'bootstrap'
-    |
-    */
-    'ui_framework' => env('CALENDAR_UI_FRAMEWORK', 'tailwind'),
-
-    /*
-    |--------------------------------------------------------------------------
     | Timezone
     |--------------------------------------------------------------------------
     |
@@ -111,8 +100,8 @@ return [
     | Event Model
     |--------------------------------------------------------------------------
     |
-    | The Eloquent model class to use for events
-    | You can extend or replace with your own model
+    | Reserved for a future release. The component currently uses the
+    | built-in Developerawam\Calender\Models\Event model.
     |
     */
     'event_model' => env('CALENDAR_EVENT_MODEL', 'Developerawam\Calender\Models\Event'),
@@ -140,6 +129,5 @@ return [
         'organizer' => false,         // disabled by default
         'guest_list' => false,        // disabled by default
     ],
-
 
 ];

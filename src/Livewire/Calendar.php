@@ -2,18 +2,24 @@
 
 namespace Developerawam\Calender\Livewire;
 
-use Livewire\Component;
 use Carbon\Carbon;
 use Developerawam\Calender\Utils\CalendarHelper;
+use Livewire\Component;
 
 class Calendar extends Component
 {
     public $currentDate;
+
     public $year;
+
     public $month;
+
     public $calendarGrid = [];
+
     public $dayNames = [];
+
     public $selectedDate = null;
+
     public $events = [];
 
     /**
@@ -97,12 +103,7 @@ class Calendar extends Component
 
     public function render()
     {
-        $uiFramework = config('calender.ui_framework', 'tailwind');
-        $viewName = $uiFramework === 'tailwind'
-            ? 'calender::livewire.calendar-tailwind'
-            : 'calender::livewire.calendar-bootstrap';
-
-        return view($viewName, [
+        return view('calender::livewire.calendar', [
             'calendarGrid' => $this->calendarGrid,
             'dayNames' => $this->dayNames,
             'monthYear' => $this->getMonthYearDisplay(),

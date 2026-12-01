@@ -2,29 +2,45 @@
 
 namespace Developerawam\Calender\Livewire;
 
-use Livewire\Component;
 use Carbon\Carbon;
-use Developerawam\Calender\Utils\CalendarHelper;
 use Developerawam\Calender\Models\Event;
+use Developerawam\Calender\Utils\CalendarHelper;
+use Livewire\Component;
 
 class CalendarWithEvents extends Component
 {
     public $currentDate;
+
     public $year;
+
     public $month;
+
     public $calendarGrid = [];
+
     public $dayNames = [];
+
     public $selectedDate = null;
+
     public $events = [];
+
     public $dayEvents = [];
+
     public $searchQuery = '';
+
     public $searchResults = [];
+
     public $viewType = 'month'; // month, week, day
+
     public $showEventModal = false;
+
     public $showViewModal = false;
+
     public $isEditingEvent = false;
+
     public $viewingEventId = null;
+
     public $draggedEventId = null;
+
     public $eventForm = [
         'title' => '',
         'description' => '',
@@ -35,8 +51,13 @@ class CalendarWithEvents extends Component
         'color' => 'blue',
         'is_all_day' => false,
         'location' => '',
+        'reminder_minutes' => null,
+        'organizer' => '',
+        'guest_list' => '',
     ];
+
     public $useCustomForm = null;
+
     public $customFormView = null;
 
     /**
@@ -45,14 +66,15 @@ class CalendarWithEvents extends Component
     protected function getEventModel()
     {
         $modelClass = config('calender.event_model', 'Developerawam\Calender\Models\Event');
-        return new $modelClass();
+
+        return new $modelClass;
     }
 
     /**
      * Mount the component
      *
-     * @param bool|null $useCustomForm Whether to use custom form (false by default)
-     * @param string|null $customFormView Path to custom form view (null by default)
+     * @param  bool|null  $useCustomForm  Whether to use custom form (false by default)
+     * @param  string|null  $customFormView  Path to custom form view (null by default)
      */
     public function mount($useCustomForm = false, $customFormView = null)
     {
@@ -88,9 +110,10 @@ class CalendarWithEvents extends Component
         $events = Event::getEventsForRange($startDate, $endDate);
 
         // Convert to array and include computed display color
-        $this->events = $events->map(function($event) {
+        $this->events = $events->map(function ($event) {
             $eventArray = $event->toArray();
             $eventArray['display_color'] = $event->getDisplayColor();
+
             return $eventArray;
         })->toArray();
     }
@@ -100,9 +123,10 @@ class CalendarWithEvents extends Component
      */
     public function getEventsForDate($dateString)
     {
-        return array_filter($this->events, function($event) use ($dateString) {
+        return array_filter($this->events, function ($event) use ($dateString) {
             $startDate = Carbon::parse($event['start_date'])->toDateString();
             $endDate = Carbon::parse($event['end_date'])->toDateString();
+
             return $startDate <= $dateString && $endDate >= $dateString;
         });
     }
@@ -170,6 +194,9 @@ class CalendarWithEvents extends Component
             'color' => 'blue',
             'is_all_day' => false,
             'location' => '',
+            'reminder_minutes' => null,
+            'organizer' => '',
+            'guest_list' => '',
         ];
     }
 
@@ -196,7 +223,29 @@ class CalendarWithEvents extends Component
             'color' => 'blue',
             'is_all_day' => false,
             'location' => '',
+            'reminder_minutes' => null,
+            'organizer' => '',
+            'guest_list' => '',
         ];
+    }
+
+    /**
+     * Normalise the form data before persisting.
+     *
+     * The reminder column is NOT NULL on older installs and the reminder field
+     * is optional in the UI, so an empty value is stored as 0 ("no reminder").
+     */
+    protected function eventFormData(): array
+    {
+        $data = $this->eventForm;
+
+        $reminder = $data['reminder_minutes'] ?? null;
+        $data['reminder_minutes'] = ($reminder === null || $reminder === '') ? 0 : (int) $reminder;
+
+        $data['organizer'] = filled($data['organizer'] ?? null) ? $data['organizer'] : null;
+        $data['guest_list'] = filled($data['guest_list'] ?? null) ? $data['guest_list'] : null;
+
+        return $data;
     }
 
     /**
@@ -204,24 +253,24 @@ class CalendarWithEvents extends Component
      */
     public function saveEvent()
     {
-        try {
-            // Validate form data
-            $this->validate([
-                'eventForm.title' => 'required|string|max:255',
-                'eventForm.start_date' => 'required|date',
-                'eventForm.end_date' => 'required|date|after_or_equal:eventForm.start_date',
-            ]);
+        $this->validate([
+            'eventForm.title' => 'required|string|max:255',
+            'eventForm.start_date' => 'required|date',
+            'eventForm.end_date' => 'required|date|after_or_equal:eventForm.start_date',
+        ]);
 
+        try {
             if ($this->isEditingEvent) {
                 // Update existing event
                 $this->updateEvent();
             } else {
                 // Create new event
-                \Log::info('Creating event with data:', $this->eventForm);
+                $eventData = $this->eventFormData();
+                \Log::info('Creating event with data:', $eventData);
 
-                $event = Event::create($this->eventForm);
+                $event = Event::create($eventData);
 
-                \Log::info('Event created successfully with ID: ' . $event->id);
+                \Log::info('Event created successfully with ID: '.$event->id);
 
                 // Reset form and close modal
                 $this->resetEventForm();
@@ -234,10 +283,10 @@ class CalendarWithEvents extends Component
             }
 
         } catch (\Exception $e) {
-            \Log::error('Error saving event: ' . $e->getMessage());
-            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            \Log::error('Error saving event: '.$e->getMessage());
+            \Log::error('Stack trace: '.$e->getTraceAsString());
 
-            session()->flash('error', 'Error saving event: ' . $e->getMessage());
+            session()->flash('error', 'Error saving event: '.$e->getMessage());
         }
     }
 
@@ -257,14 +306,24 @@ class CalendarWithEvents extends Component
                     $this->dayEvents = $this->getEventsForDate($this->selectedDate);
                 }
 
+                // Close the detail modal if the deleted event was being viewed
+                if ((int) $this->viewingEventId === (int) $eventId) {
+                    $this->closeViewModal();
+                }
+
+                // Refresh search results so deleted items disappear immediately
+                if (! empty($this->searchQuery)) {
+                    $this->searchEvents();
+                }
+
                 $this->dispatch('eventDeleted');
                 session()->flash('success', 'Event deleted successfully!');
             } else {
                 session()->flash('error', 'Event not found!');
             }
         } catch (\Exception $e) {
-            \Log::error('Error deleting event: ' . $e->getMessage());
-            session()->flash('error', 'Error deleting event: ' . $e->getMessage());
+            \Log::error('Error deleting event: '.$e->getMessage());
+            session()->flash('error', 'Error deleting event: '.$e->getMessage());
         }
     }
 
@@ -283,8 +342,8 @@ class CalendarWithEvents extends Component
                 session()->flash('error', 'Event not found!');
             }
         } catch (\Exception $e) {
-            \Log::error('Error viewing event: ' . $e->getMessage());
-            session()->flash('error', 'Error viewing event: ' . $e->getMessage());
+            \Log::error('Error viewing event: '.$e->getMessage());
+            session()->flash('error', 'Error viewing event: '.$e->getMessage());
         }
     }
 
@@ -300,13 +359,13 @@ class CalendarWithEvents extends Component
                 $this->isEditingEvent = true;
 
                 // Format dates properly for input fields (Y-m-d format)
-                $startDate = $event->start_date instanceof \Carbon\Carbon
+                $startDate = $event->start_date instanceof Carbon
                     ? $event->start_date->format('Y-m-d')
-                    : \Carbon\Carbon::parse($event->start_date)->format('Y-m-d');
+                    : Carbon::parse($event->start_date)->format('Y-m-d');
 
-                $endDate = $event->end_date instanceof \Carbon\Carbon
+                $endDate = $event->end_date instanceof Carbon
                     ? $event->end_date->format('Y-m-d')
-                    : \Carbon\Carbon::parse($event->end_date)->format('Y-m-d');
+                    : Carbon::parse($event->end_date)->format('Y-m-d');
 
                 $this->eventForm = [
                     'title' => $event->title,
@@ -318,6 +377,11 @@ class CalendarWithEvents extends Component
                     'color' => $event->color,
                     'is_all_day' => (bool) $event->is_all_day,
                     'location' => $event->location,
+                    'reminder_minutes' => $event->reminder_minutes,
+                    'organizer' => $event->organizer,
+                    'guest_list' => is_array($event->guest_list)
+                        ? implode(', ', $event->guest_list)
+                        : $event->guest_list,
                 ];
                 $this->showViewModal = false;
                 $this->showEventModal = true;
@@ -325,8 +389,8 @@ class CalendarWithEvents extends Component
                 session()->flash('error', 'Event not found!');
             }
         } catch (\Exception $e) {
-            \Log::error('Error editing event: ' . $e->getMessage());
-            session()->flash('error', 'Error editing event: ' . $e->getMessage());
+            \Log::error('Error editing event: '.$e->getMessage());
+            session()->flash('error', 'Error editing event: '.$e->getMessage());
         }
     }
 
@@ -335,21 +399,20 @@ class CalendarWithEvents extends Component
      */
     public function updateEvent()
     {
-        try {
-            // Validate form data
-            $this->validate([
-                'eventForm.title' => 'required|string|max:255',
-                'eventForm.start_date' => 'required|date',
-                'eventForm.end_date' => 'required|date|after_or_equal:eventForm.start_date',
-            ]);
+        $this->validate([
+            'eventForm.title' => 'required|string|max:255',
+            'eventForm.start_date' => 'required|date',
+            'eventForm.end_date' => 'required|date|after_or_equal:eventForm.start_date',
+        ]);
 
+        try {
             $event = Event::find($this->viewingEventId);
             if ($event) {
-                \Log::info('Updating event with ID: ' . $this->viewingEventId);
+                \Log::info('Updating event with ID: '.$this->viewingEventId);
 
-                $event->update($this->eventForm);
+                $event->update($this->eventFormData());
 
-                \Log::info('Event updated successfully with ID: ' . $event->id);
+                \Log::info('Event updated successfully with ID: '.$event->id);
 
                 // Reset and close modal
                 $this->resetEventForm();
@@ -371,10 +434,10 @@ class CalendarWithEvents extends Component
                 session()->flash('error', 'Event not found!');
             }
         } catch (\Exception $e) {
-            \Log::error('Error updating event: ' . $e->getMessage());
-            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            \Log::error('Error updating event: '.$e->getMessage());
+            \Log::error('Stack trace: '.$e->getTraceAsString());
 
-            session()->flash('error', 'Error updating event: ' . $e->getMessage());
+            session()->flash('error', 'Error updating event: '.$e->getMessage());
         }
     }
 
@@ -431,8 +494,8 @@ class CalendarWithEvents extends Component
                 session()->flash('error', 'Event not found!');
             }
         } catch (\Exception $e) {
-            \Log::error('Error moving event: ' . $e->getMessage());
-            session()->flash('error', 'Error moving event: ' . $e->getMessage());
+            \Log::error('Error moving event: '.$e->getMessage());
+            session()->flash('error', 'Error moving event: '.$e->getMessage());
         }
     }
 
@@ -481,6 +544,7 @@ class CalendarWithEvents extends Component
         for ($i = $currentYear - 10; $i <= $currentYear + 10; $i++) {
             $years[] = $i;
         }
+
         return $years;
     }
 
@@ -491,6 +555,7 @@ class CalendarWithEvents extends Component
     {
         if (empty($this->searchQuery)) {
             $this->searchResults = [];
+
             return;
         }
 
@@ -498,26 +563,31 @@ class CalendarWithEvents extends Component
 
         // Search all events in the database globally
         try {
-            $events = Event::where(function($q) use ($query) {
+            $this->searchResults = Event::where(function ($q) use ($query) {
                 $q->where('title', 'like', "%{$query}%")
-                  ->orWhere('description', 'like', "%{$query}%")
-                  ->orWhere('location', 'like', "%{$query}%");
+                    ->orWhere('description', 'like', "%{$query}%")
+                    ->orWhere('location', 'like', "%{$query}%");
             })
-            ->orderBy('start_date', 'asc')
-            ->get()
-            ->toArray();
-
-            // Add display_color to each event
-            $this->searchResults = array_map(function($event) {
-                $eventModel = Event::find($event['id']);
-                $event['display_color'] = $eventModel->getDisplayColor();
-                return $event;
-            }, $events);
-
+                ->orderBy('start_date', 'asc')
+                ->get()
+                ->map(function (Event $event) {
+                    return array_merge($event->toArray(), [
+                        'display_color' => $event->getDisplayColor(),
+                    ]);
+                })
+                ->all();
         } catch (\Exception $e) {
-            \Log::error('Error searching events: ' . $e->getMessage());
+            \Log::error('Error searching events: '.$e->getMessage());
             $this->searchResults = [];
         }
+    }
+
+    /**
+     * Re-run the search whenever the search field changes.
+     */
+    public function updatedSearchQuery(): void
+    {
+        $this->searchEvents();
     }
 
     /**
@@ -536,12 +606,7 @@ class CalendarWithEvents extends Component
 
     public function render()
     {
-        $uiFramework = config('calender.ui_framework', 'tailwind');
-        $viewName = $uiFramework === 'tailwind'
-            ? 'calender::livewire.calendar-with-events-tailwind'
-            : 'calender::livewire.calendar-with-events-bootstrap';
-
-        return view($viewName, [
+        return view('calender::livewire.calendar-with-events', [
             'calendarGrid' => $this->calendarGrid,
             'dayNames' => $this->dayNames,
             'monthYear' => $this->getMonthYearDisplay(),

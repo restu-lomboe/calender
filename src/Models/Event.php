@@ -2,8 +2,8 @@
 
 namespace Developerawam\Calender\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
 
 class Event extends Model
 {
@@ -84,7 +84,7 @@ class Event extends Model
             return $this->start_date->format('M d, Y');
         }
 
-        return $this->start_date->format('M d, Y') . ' ' . $this->start_time;
+        return $this->start_date->format('M d, Y').' '.$this->start_time;
     }
 
     /**
@@ -93,13 +93,13 @@ class Event extends Model
     public function getDisplayColor()
     {
         $colorMap = [
-            'blue' => '#0d6efd',
-            'red' => '#dc3545',
-            'green' => '#198754',
-            'yellow' => '#ffc107',
-            'purple' => '#6f42c1',
-            'pink' => '#e91e63',
-            'orange' => '#fd7e14',
+            'blue' => '#3b82f6',
+            'red' => '#ef4444',
+            'green' => '#10b981',
+            'yellow' => '#f59e0b',
+            'purple' => '#a855f7',
+            'pink' => '#ec4899',
+            'orange' => '#f97316',
         ];
 
         return $colorMap[$this->color] ?? $colorMap['blue'];

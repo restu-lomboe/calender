@@ -9,8 +9,8 @@ class CalendarHelper
     /**
      * Get the calendar grid for a given month
      *
-     * @param int $year
-     * @param int $month
+     * @param  int  $year
+     * @param  int  $month
      * @return array
      */
     public static function getCalendarGrid($year, $month)
@@ -62,9 +62,9 @@ class CalendarHelper
     /**
      * Get the month and year display string
      *
-     * @param int $year
-     * @param int $month
-     * @param string $format
+     * @param  int  $year
+     * @param  int  $month
+     * @param  string  $format
      * @return string
      */
     public static function getMonthYear($year, $month, $format = 'F Y')

@@ -2,10 +2,11 @@
 
 namespace Developerawam\Calender;
 
+use Developerawam\Calender\Skeleton\SkeletonClass;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * @see \Developerawam\Calender\Skeleton\SkeletonClass
+ * @see SkeletonClass
  */
 class CalenderFacade extends Facade
 {
